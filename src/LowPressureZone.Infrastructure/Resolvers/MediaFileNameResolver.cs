@@ -13,6 +13,7 @@ public class MediaFileNameResolver
             nameBuilder.Append("_").Append(title);
         }
         nameBuilder.Append("_").Append(startsAt.ToString("yyyy-MM-dd_HH-mm-ss", CultureInfo.InvariantCulture));
+        nameBuilder.Append(".mp3");
         return Paths.CleanFileName(nameBuilder.ToString());
     }
 }
