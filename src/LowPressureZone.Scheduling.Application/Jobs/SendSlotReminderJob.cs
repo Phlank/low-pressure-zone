@@ -1,9 +1,5 @@
 using FastEndpoints;
-using LowPressureZone.Data;
-using LowPressureZone.Identity;
-using LowPressureZone.Infrastructure.Emails;
-using LowPressureZone.Scheduling.Application.Commands.Schedules.SendReminder;
-using Microsoft.EntityFrameworkCore;
+using LowPressureZone.Scheduling.Application.Commands.Schedules.HourlySlots.SendReminder;
 using Quartz;
 
 namespace LowPressureZone.Scheduling.Application.Jobs;
