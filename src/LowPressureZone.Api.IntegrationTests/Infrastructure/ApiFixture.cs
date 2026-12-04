@@ -1,3 +1,6 @@
+using System.Net;
+using Amazon.S3;
+using Amazon.S3.Model;
 using FluentEmail.Core;
 using FluentEmail.Core.Models;
 using LowPressureZone.Adapter.AzuraCast.Clients;
@@ -25,6 +28,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Quartz;
+using Wolverine.EntityFrameworkCore;
 
 namespace LowPressureZone.Api.IntegrationTests.Infrastructure;
 
@@ -37,6 +41,8 @@ using NewsItem = LowPressureZone.Domain.NewsAggregate.News;
 public sealed class ApiFixture : AppFixture<Program>
 {
     public IAzuraCastClient AzuraCast => Services.GetRequiredService<IAzuraCastClient>();
+
+    public IAmazonS3 S3 => Services.GetRequiredService<IAmazonS3>();
 
     public TestStreamStatusService StreamStatus => Services.GetRequiredService<TestStreamStatusService>();
 
@@ -52,6 +58,21 @@ public sealed class ApiFixture : AppFixture<Program>
 
         s.RemoveAll<IAzuraCastClient>();
         s.AddSingleton(A.Fake<IAzuraCastClient>());
+
+        s.RemoveAll<IAmazonS3>();
+        s.AddSingleton(A.Fake<IAmazonS3>());
+
+        // Wolverine has no durable message store in tests, so the EF outbox is replaced by a fake that only saves changes.
+        s.RemoveAll<IDbContextOutbox<DataContext>>();
+        s.AddScoped(provider =>
+        {
+            var dataContext = provider.GetRequiredService<DataContext>();
+            var outbox = A.Fake<IDbContextOutbox<DataContext>>();
+            A.CallTo(() => outbox.DbContext).Returns(dataContext);
+            A.CallTo(() => outbox.SaveChangesAndFlushMessagesAsync(A<CancellationToken>._))
+             .ReturnsLazily(async () => await dataContext.SaveChangesAsync());
+            return outbox;
+        });
 
         var emailFactory = A.Fake<IFluentEmailFactory>();
         var email = A.Fake<IFluentEmail>();
@@ -115,6 +136,9 @@ public sealed class ApiFixture : AppFixture<Program>
     public async Task ResetAsync()
     {
         FakeItEasy.Fake.Reset(AzuraCast);
+        FakeItEasy.Fake.Reset(S3);
+        A.CallTo(() => S3.PutObjectAsync(A<PutObjectRequest>._, A<CancellationToken>._))
+         .Returns(new PutObjectResponse { HttpStatusCode = HttpStatusCode.OK });
         StreamStatus.Reset();
 
         await (await Scheduler).Clear();

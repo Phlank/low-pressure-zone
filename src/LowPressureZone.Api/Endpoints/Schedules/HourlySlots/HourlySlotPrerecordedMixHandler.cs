@@ -10,6 +10,7 @@ using LowPressureZone.Infrastructure.Http;
 using LowPressureZone.Infrastructure.Resolvers;
 using LowPressureZone.Scheduling.Domain.ScheduleAggregate;
 using LowPressureZone.Scheduling.Domain.UploadedMediaAggregate;
+using Wolverine;
 
 namespace LowPressureZone.Api.Endpoints.Schedules.HourlySlots;
 
@@ -18,7 +19,7 @@ public class HourlySlotPrerecordedMixHandler(
     PrerecordedMixFileProcessor fileProcessor,
     IAzuraCastMediaPathResolver pathResolver,
     IS3Adapter s3,
-    IEventBus eventBus)
+    IMessageBus messageBus)
 {
     public async Task<DomainResult<UploadedMedia>> ValidateAndUploadMixFile(
         HourlySlotRequest request,
@@ -38,17 +39,14 @@ public class HourlySlotPrerecordedMixHandler(
 
         try
         {
-            await using var fileStream = File.OpenRead(localFilePath);
             var uploadFileName = MediaFileNameResolver.Resolve(request.StartsAt, performerName, request.Subtitle);
             var uploadFilePath = pathResolver.ResolveFilePath(AzuraCastMediaDirectory.Prerecords, uploadFileName);
-            var uploadResult = await s3.PutObjectAsync(fileStream, uploadFilePath, ct);
-            fileStream.Close();
+            var uploadResult = await s3.PutObjectAsync(localFilePath, uploadFilePath, ct);
             File.Delete(localFilePath);
             if (uploadResult.HttpStatusCode.IsError())
             {
-                await eventBus.PublishAsync(new NotifiableCircumstanceOccurred(nameof(ValidateAndUploadMixFile),
-                                                                               $"Upload failed with status code {uploadResult.HttpStatusCode}"),
-                                            cancellation: ct);
+                await messageBus.PublishAsync(new NotifiableCircumstanceOccurred(nameof(ValidateAndUploadMixFile),
+                                                                                $"Upload failed with status code {uploadResult.HttpStatusCode}"));
                 return DomainResult.Err<UploadedMedia>(new RuleError("Upload to external provider failed",
                                                                      nameof(request.File)));
             }
@@ -58,8 +56,7 @@ public class HourlySlotPrerecordedMixHandler(
         }
         catch (Exception ex)
         {
-            await eventBus.PublishAsync(new NotifiableCircumstanceOccurred(nameof(ValidateAndUploadMixFile), null, ex),
-                                        cancellation: ct);
+            await messageBus.PublishAsync(new NotifiableCircumstanceOccurred(nameof(ValidateAndUploadMixFile), null, ex));
             throw;
         }
     }

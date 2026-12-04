@@ -33,16 +33,14 @@ public class HourlySlot : Entity
     {
     }
 
-    public static DomainResult<HourlySlot> Create(
-        Guid scheduleId,
-        Guid performerId,
-        DateTimeOffset startsAt,
-        int duration,
-        string? subtitle = null,
-        string? uploadedFileName = null,
-        Guid? uploadedMediaId = null,
-        DateTimeOffset? reminderTime = null,
-        Guid? id = null)
+    public static DomainResult<HourlySlot> Create(Guid scheduleId,
+                                                  Guid performerId,
+                                                  DateTimeOffset startsAt,
+                                                  int duration,
+                                                  string? subtitle = null,
+                                                  Guid? uploadedMediaId = null,
+                                                  DateTimeOffset? reminderTime = null,
+                                                  Guid? id = null)
     {
         var value = new HourlySlot
         {
@@ -56,8 +54,8 @@ public class HourlySlot : Entity
                                                 value.ChangeTime(startsAt, duration),
                                                 value.SetReminder(reminderTime));
         
-        if (uploadedFileName is not null && uploadedMediaId.HasValue)
-            composed = composed.ComposeWith(value.SetUpPrerecordedMix(uploadedMediaId.Value, uploadedFileName));
+        if (uploadedMediaId.HasValue)
+            composed = composed.ComposeWith(value.SetUpPrerecordedMix(uploadedMediaId.Value));
          
         return composed;
    }
@@ -92,13 +90,13 @@ public class HourlySlot : Entity
         return timeRangeResult.ToNoValue();
     }
 
-    private DomainResult<NoValue> SetUpPrerecordedMix(Guid uploadedMediaId, string uploadedFileName)
+    private DomainResult<NoValue> SetUpPrerecordedMix(Guid uploadedMediaId)
     {
-        var result = PrerecordedMix.Create(uploadedMediaId, uploadedFileName);
+        var result = PrerecordedMix.Create(uploadedMediaId);
         if (result.IsSuccess)
             PrerecordedMix = result.Value;
 
-        return result.ToNoValue();
+        return result.ToNoValue().WithAdditionalEvents(new HourlySlotPrerecordedMixAdded(Id));
     }
 
     public DomainResult<NoValue> SetReminder(DateTimeOffset? reminderTime)

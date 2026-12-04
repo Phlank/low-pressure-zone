@@ -32,6 +32,16 @@ public class UploadedMedia : Entity
     public int? AzuraCastMediaId { get; private set; }
     public int? AzuraCastPlaylistId { get; private set; }
 
+    public UploadedMediaStatus Status
+    {
+        get
+        {
+            if (AzuraCastMediaId is null) return UploadedMediaStatus.Processing;
+            if (AzuraCastPlaylistId is null) return UploadedMediaStatus.Processed;
+            return UploadedMediaStatus.Enqueued;
+        }
+    }
+
     // EF Core constructor
     private UploadedMedia()
     {

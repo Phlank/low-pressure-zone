@@ -27,10 +27,6 @@ public interface IAzuraCastClient
 
     Task<Result<HttpContent, HttpResponseMessage>> DeleteBroadcastAsync(int streamerId, int broadcastId);
 
-    Task<Result<string, string>> UploadMediaViaSftpAsync(string localFilePath, string targetFilePath);
-
-    Task<Result<string, string>> UploadMediaViaSftpAsync(Stream stream, string targetFilePath);
-
     Task<Result<StationMedia, HttpResponseMessage>> GetMediaAsync(int mediaId);
 
     Task<Result<IEnumerable<StationFileListItem>, HttpResponseMessage>> ListMediaAsync(

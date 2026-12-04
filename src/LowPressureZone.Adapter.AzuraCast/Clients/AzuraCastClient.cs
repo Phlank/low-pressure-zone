@@ -6,19 +6,14 @@ using LowPressureZone.Adapter.AzuraCast.Configuration;
 using LowPressureZone.Adapter.AzuraCast.Resolvers;
 using LowPressureZone.Api.Services.AzuraCast;
 using LowPressureZone.Core;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Renci.SshNet;
-using Renci.SshNet.Common;
 
 namespace LowPressureZone.Adapter.AzuraCast.Clients;
 
 public sealed class AzuraCastClient(
     IHttpClientFactory clientFactory,
     IOptions<AzuraCastClientConfiguration> options,
-    [FromKeyedServices("AzuraCastSftpClient")]
-    ISftpClient sftpClient,
     IAzuraCastMediaPathResolver pathResolver,
     ILogger<AzuraCastClient> logger)
     : IAzuraCastClient
@@ -165,45 +160,6 @@ public sealed class AzuraCastClient(
             return Results.Err<HttpContent, HttpResponseMessage>(response);
 
         return Results.Ok<HttpContent, HttpResponseMessage>(response.Content);
-    }
-
-    public async Task<Result<string, string>> UploadMediaViaSftpAsync(string localFilePath, string targetFilePath)
-    {
-        await using var fileStream = new FileStream(localFilePath, FileMode.Open, FileAccess.Read);
-
-        return await UploadMediaViaSftpAsync(fileStream, targetFilePath);
-    }
-
-    public async Task<Result<string, string>> UploadMediaViaSftpAsync(Stream stream, string targetFilePath)
-    {
-        if (!sftpClient.IsConnected)
-            sftpClient.Connect();
-
-        try
-        {
-            await sftpClient.UploadFileAsync(stream, targetFilePath);
-            return Results.Ok(targetFilePath);
-        }
-        catch (SftpPermissionDeniedException ex)
-        {
-            logger.LogError(ex, "Permission denied when uploading file to AzuraCast");
-            return Results.Err<string, string>(ex.Message);
-        }
-        catch (SshConnectionException ex)
-        {
-            logger.LogError(ex, "SSH connection error when uploading file to AzuraCast");
-            return Results.Err<string, string>(ex.Message);
-        }
-        catch (SshException ex)
-        {
-            logger.LogError(ex, "SSH error when uploading file to AzuraCast");
-            return Results.Err<string, string>(ex.Message);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Unexpected error when uploading file to AzuraCast");
-            return Results.Err<string, string>(ex.Message);
-        }
     }
 
     public async Task<Result<StationMedia, HttpResponseMessage>> GetMediaAsync(int mediaId)

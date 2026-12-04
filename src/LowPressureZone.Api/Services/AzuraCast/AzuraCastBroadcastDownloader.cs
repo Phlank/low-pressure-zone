@@ -8,24 +8,32 @@ namespace LowPressureZone.Api.Services.AzuraCast;
 [RegisterService<AzuraCastBroadcastDownloader>(LifeTime.Singleton)]
 public class AzuraCastBroadcastDownloader(IAzuraCastClient azuraCastClient)
 {
-    public async Task<Result<Stream, string>> GetStreamAsync(int broadcastId)
+    public async Task<Result<string, string>> DownloadFileAsync(int broadcastId)
     {
         var externalBroadcastsResult = await azuraCastClient.GetBroadcastsAsync();
         if (externalBroadcastsResult.IsError)
-            return Results.Err<Stream>("Unable to retrieve broadcasts from AzuraCast.");
+            return Results.Err<string>("Unable to retrieve broadcasts from AzuraCast.");
 
         var externalBroadcast = externalBroadcastsResult.Value.FirstOrDefault(broadcast => broadcast.Id == broadcastId);
         if (externalBroadcast is null)
-            return Results.Err<Stream>("Could not find broadcast.");
+            return Results.Err<string>("Could not find broadcast.");
 
         if (string.IsNullOrEmpty(externalBroadcast.Recording?.DownloadUrl))
-            return Results.Err<Stream>("Broadcast recording is not downloadable.");
+            return Results.Err<string>("Broadcast recording is not downloadable.");
 
         var downloadResult = await azuraCastClient.DownloadBroadcastFileAsync(externalBroadcast.Streamer!.Id, 
                                                                               externalBroadcast.Id);
         if (downloadResult.IsError)
-            return Results.Err<Stream>("Could not retrieve download.");
+            return Results.Err<string>("Could not retrieve download.");
 
-        return Results.Ok(await downloadResult.Value.ReadAsStreamAsync());
+        await using var webStream = await downloadResult.Value.ReadAsStreamAsync();
+        var tempPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+        await using (var fileWrite = File.OpenWrite(tempPath))
+        {
+            await webStream.CopyToAsync(fileWrite);
+            fileWrite.Close();
+        }
+        
+        return Results.Ok(tempPath);
     }
 }

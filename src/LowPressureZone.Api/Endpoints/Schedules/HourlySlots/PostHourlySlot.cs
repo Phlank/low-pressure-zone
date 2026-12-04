@@ -75,7 +75,6 @@ public class PostHourlySlot(
                                            request.StartsAt,
                                            request.Duration,
                                            request.Subtitle,
-                                           request.File?.FileName,
                                            uploadedMixResult?.Value.Id,
                                            request.ReminderTime);
         this.ThrowIfDomainErrors(slotResult);

@@ -53,9 +53,11 @@ public partial class _20261122175550_Run4_7QuartzMigrations : Migration
                              
                              DO $$
                              BEGIN
-                               IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                                              WHERE table_name = 'qrtz_triggers' AND column_name = 'fixed_delay') THEN
-                                 ALTER TABLE qrtz_triggers ADD COLUMN fixed_delay bool null;
+                               IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'qrtz_triggers') THEN
+                                   IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                                                  WHERE table_name = 'qrtz_triggers' AND column_name = 'fixed_delay') THEN
+                                     ALTER TABLE qrtz_triggers ADD COLUMN fixed_delay bool null;
+                                   END IF;
                                END IF;
                              END $$;
                              """);

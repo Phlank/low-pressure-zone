@@ -20,7 +20,8 @@ public sealed class EmailService(
     ILogger<EmailService> logger) : IEmailService
 {
     private static readonly Action<ILogger, string, Exception?> LogEmailFailure =
-        LoggerMessage.Define<string>(LogLevel.Error, new EventId(0, nameof(LogEmailFailure)),
+        LoggerMessage.Define<string>(LogLevel.Error,
+                                     new EventId(0, nameof(LogEmailFailure)),
                                      "Failed to send email: {Response}");
 
     private async Task<Result<SendResponse, SendResponse>> SendAsync(string toAddress, string subject, string body)
@@ -83,12 +84,13 @@ public sealed class EmailService(
     }
 
     public async Task<Result<NoValue, SendResponse>> SendAdminException(
-        Exception ex,
+        Exception? ex,
         string process,
         string? additionalMessage = null)
     {
-        var subject = "Exception thrown in LPZ | Admin Message | Low Pressure Zone";
-        var message = new StringBuilder($"An exception was thrown in Low Pressure Zone during the {process} process.");
+        var subject = "Notifiable event in LPZ | Admin Message | Low Pressure Zone";
+        var message = new StringBuilder($"A NotifiableEventOccurred event was published in Low Pressure Zone during " +
+                                        $"the {process} process.");
         if (!string.IsNullOrWhiteSpace(additionalMessage))
         {
             message.AppendLine()
@@ -96,10 +98,13 @@ public sealed class EmailService(
                    .AppendLine(additionalMessage);
         }
 
-        message.AppendLine()
-               .AppendLine("Exception details:")
-               .AppendLine(ex.ToString());
-        
+        if (ex is not null)
+        {
+            message.AppendLine()
+                   .AppendLine("Exception details:")
+                   .AppendLine(ex.ToString());
+        }
+
         var result = await SendAsync(options.Value.AdminEmail, subject, message.ToString());
         if (!result.IsSuccess) return Results.Err<NoValue, SendResponse>(result.Error);
         return Results.Ok<NoValue, SendResponse>(NoValue.Instance);
@@ -109,7 +114,8 @@ public sealed class EmailService(
     {
         var timeUntilStart = slotStartTime - reminderTime;
         var subject = "Slot Reminder | Low Pressure Zone";
-        var message = new StringBuilder().Append("This is an automated reminder that you have a slot scheduled to start in ");
+        var message =
+            new StringBuilder().Append("This is an automated reminder that you have a slot scheduled to start in ");
         if (timeUntilStart.Days > 0)
         {
             message.Append(timeUntilStart.Days)
@@ -124,9 +130,9 @@ public sealed class EmailService(
 
         message.Append(timeUntilStart.Minutes)
                .Append(" minutes.");
-        
+
         message.AppendLine().AppendLine("Looking forward to the sounds you bring :)");
-        
+
         return SendAsync(toAddress, subject, message.ToString());
     }
 }

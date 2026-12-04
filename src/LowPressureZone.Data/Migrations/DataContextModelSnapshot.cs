@@ -17,7 +17,7 @@ partial class DataContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261122175550_Run4_7QuartzMigrations";
+    public override string LastMigrationId => "20261125195300_DropHardForeignKeyToUploadMediaFromPrerecordedMix";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -79,10 +79,6 @@ partial class DataContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid");
 
-                b.Property<string>("ArchivedFilePath")
-                    .IsRequired()
-                    .HasColumnType("text");
-
                 b.Property<int>("AzuraCastBroadcastId")
                     .HasColumnType("integer");
 
@@ -99,6 +95,9 @@ partial class DataContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsArchived")
                     .HasColumnType("boolean");
 
+                b.Property<Guid?>("UploadedMediaId")
+                    .HasColumnType("uuid");
+
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Time", "LowPressureZone.Scheduling.Domain.BroadcastAggregate.Broadcast.Time#BroadcastTime", b1 =>
                     {
                         b1.IsRequired();
@@ -113,6 +112,9 @@ partial class DataContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("AzuraCastBroadcastId")
+                    .IsUnique();
+
+                b.HasIndex("UploadedMediaId")
                     .IsUnique();
 
                 b.ToTable("Broadcasts");
@@ -250,27 +252,15 @@ partial class DataContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("PerformerId")
                     .HasColumnType("uuid");
 
+                b.Property<Guid?>("PrerecordedMixId")
+                    .HasColumnType("uuid");
+
                 b.Property<Guid>("ScheduleId")
                     .HasColumnType("uuid");
 
                 b.Property<string>("Subtitle")
                     .HasMaxLength(128)
                     .HasColumnType("character varying(128)");
-
-                b.ComplexProperty(typeof(Dictionary<string, object>), "Prerecord", "LowPressureZone.Scheduling.Domain.ScheduleAggregate.HourlySlotEntity.HourlySlot.Prerecord#PrerecordedMix", b1 =>
-                    {
-                        b1.IsRequired();
-
-                        b1.Property<int?>("AzuraCastMediaId")
-                            .HasColumnType("integer");
-
-                        b1.Property<bool>("IsPrerecorded")
-                            .HasColumnType("boolean");
-
-                        b1.Property<string>("UploadedFileName")
-                            .HasMaxLength(2048)
-                            .HasColumnType("character varying(2048)");
-                    });
 
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Reminder", "LowPressureZone.Scheduling.Domain.ScheduleAggregate.HourlySlotEntity.HourlySlot.Reminder#Reminder", b1 =>
                     {
@@ -301,12 +291,31 @@ partial class DataContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("PerformerId");
 
+                b.HasIndex("PrerecordedMixId")
+                    .IsUnique();
+
                 b.HasIndex("ScheduleId");
 
                 b.HasIndex("TimeRange.StartsAt")
                     .IsUnique();
 
                 b.ToTable("HourlySlots");
+            });
+
+        modelBuilder.Entity("LowPressureZone.Scheduling.Domain.ScheduleAggregate.HourlySlotEntity.PrerecordedMixEntity.PrerecordedMix", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("UploadedMediaId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UploadedMediaId")
+                    .IsUnique();
+
+                b.ToTable("PrerecordedMix");
             });
 
         modelBuilder.Entity("LowPressureZone.Scheduling.Domain.ScheduleAggregate.Schedule", b =>
@@ -363,6 +372,47 @@ partial class DataContextModelSnapshot : ModelSnapshot
                 b.ToTable("Schedules");
             });
 
+        modelBuilder.Entity("LowPressureZone.Scheduling.Domain.UploadedMediaAggregate.UploadedMedia", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<int?>("AzuraCastMediaId")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("AzuraCastPlaylistId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("FileName")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<string>("FilePath")
+                    .IsRequired()
+                    .HasMaxLength(512)
+                    .HasColumnType("character varying(512)");
+
+                b.Property<string>("UploadedFileName")
+                    .HasMaxLength(2048)
+                    .HasColumnType("character varying(2048)");
+
+                b.HasKey("Id");
+
+                b.ToTable("UploadedMedia");
+            });
+
+        modelBuilder.Entity("LowPressureZone.Scheduling.Domain.BroadcastAggregate.Broadcast", b =>
+            {
+                b.HasOne("LowPressureZone.Scheduling.Domain.UploadedMediaAggregate.UploadedMedia", "UploadedMedia")
+                    .WithOne()
+                    .HasForeignKey("LowPressureZone.Scheduling.Domain.BroadcastAggregate.Broadcast", "UploadedMediaId")
+                    .ExcludeForeignKeyFromMigrations(true);
+
+                b.Navigation("UploadedMedia");
+            });
+
         modelBuilder.Entity("LowPressureZone.Scheduling.Domain.CommunityAggregate.RelationshipEntity.Relationship", b =>
             {
                 b.HasOne("LowPressureZone.Scheduling.Domain.CommunityAggregate.Community", "Community")
@@ -413,6 +463,10 @@ partial class DataContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .ExcludeForeignKeyFromMigrations(true);
 
+                b.HasOne("LowPressureZone.Scheduling.Domain.ScheduleAggregate.HourlySlotEntity.PrerecordedMixEntity.PrerecordedMix", "PrerecordedMix")
+                    .WithOne("Slot")
+                    .HasForeignKey("LowPressureZone.Scheduling.Domain.ScheduleAggregate.HourlySlotEntity.HourlySlot", "PrerecordedMixId");
+
                 b.HasOne("LowPressureZone.Scheduling.Domain.ScheduleAggregate.Schedule", "Schedule")
                     .WithMany("HourlySlots")
                     .HasForeignKey("ScheduleId")
@@ -422,7 +476,21 @@ partial class DataContextModelSnapshot : ModelSnapshot
 
                 b.Navigation("Performer");
 
+                b.Navigation("PrerecordedMix");
+
                 b.Navigation("Schedule");
+            });
+
+        modelBuilder.Entity("LowPressureZone.Scheduling.Domain.ScheduleAggregate.HourlySlotEntity.PrerecordedMixEntity.PrerecordedMix", b =>
+            {
+                b.HasOne("LowPressureZone.Scheduling.Domain.UploadedMediaAggregate.UploadedMedia", "UploadedMedia")
+                    .WithOne()
+                    .HasForeignKey("LowPressureZone.Scheduling.Domain.ScheduleAggregate.HourlySlotEntity.PrerecordedMixEntity.PrerecordedMix", "UploadedMediaId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .ExcludeForeignKeyFromMigrations(true);
+
+                b.Navigation("UploadedMedia");
             });
 
         modelBuilder.Entity("LowPressureZone.Scheduling.Domain.ScheduleAggregate.Schedule", b =>
@@ -440,6 +508,11 @@ partial class DataContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("LowPressureZone.Scheduling.Domain.CommunityAggregate.Community", b =>
             {
                 b.Navigation("Relationships");
+            });
+
+        modelBuilder.Entity("LowPressureZone.Scheduling.Domain.ScheduleAggregate.HourlySlotEntity.PrerecordedMixEntity.PrerecordedMix", b =>
+            {
+                b.Navigation("Slot");
             });
 
         modelBuilder.Entity("LowPressureZone.Scheduling.Domain.ScheduleAggregate.Schedule", b =>

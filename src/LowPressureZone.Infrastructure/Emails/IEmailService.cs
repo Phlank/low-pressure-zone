@@ -10,7 +10,7 @@ public interface IEmailService
     Task SendInviteEmailAsync(string toAddress, TokenContext context);
     Task SendResetPasswordEmailAsync(string toAddress, string username, TokenContext context);
     Task<Result<bool, SendResponse>> SendAdminMessageAsync(string message, string subject);
-    Task<Result<NoValue, SendResponse>> SendAdminException(Exception ex,
+    Task<Result<NoValue, SendResponse>> SendAdminException(Exception? ex,
                                                            string process,
                                                            string? additionalMessage = null);
     Task SendSlotReminderEmailAsync(string toAddress, DateTimeOffset reminderTime, DateTimeOffset slotStartTime);

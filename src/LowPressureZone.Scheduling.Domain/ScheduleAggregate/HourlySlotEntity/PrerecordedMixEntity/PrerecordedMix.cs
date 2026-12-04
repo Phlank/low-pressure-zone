@@ -1,6 +1,4 @@
-using System.ComponentModel.DataAnnotations;
 using LowPressureZone.Core.Domain;
-using LowPressureZone.Scheduling.Domain.ScheduleAggregate.HourlySlotEntity.PrerecordedMixEntity.Rules;
 using LowPressureZone.Scheduling.Domain.UploadedMediaAggregate;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,13 +9,6 @@ public class PrerecordedMix : Entity
     public Guid UploadedMediaId { get; private init; }
     public UploadedMedia? UploadedMedia { get; private init; }
 
-    [MaxLength(2048)]
-    public string UploadedFileName
-    {
-        get;
-        private init => field = value.Trim();
-    } = string.Empty;
-
     public HourlySlot? Slot { get; private init; }
 
     // EF Core constructor
@@ -25,17 +16,14 @@ public class PrerecordedMix : Entity
     {
     }
 
-    public static DomainResult<PrerecordedMix> Create(Guid uploadedMediaId, string uploadedFileName)
+    public static DomainResult<PrerecordedMix> Create(Guid uploadedMediaId)
     {
         var prerecordedMix = new PrerecordedMix
         {
             UploadedMediaId = uploadedMediaId,
-            UploadedFileName = uploadedFileName,
         };
 
-        return Rule.ApplyIntoResult(prerecordedMix,
-                                    new UploadedFileNameIsRequiredRule(prerecordedMix),
-                                    new UploadedFileNameLengthMaxIs2048Rule(prerecordedMix));
+        return Rule.ApplyIntoResult(prerecordedMix);
     }
 
     public static void OnModelCreating(ModelBuilder modelBuilder)

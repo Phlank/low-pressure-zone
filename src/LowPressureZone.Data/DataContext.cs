@@ -7,6 +7,7 @@ using LowPressureZone.Scheduling.Domain.PerformerAggregate;
 using LowPressureZone.Scheduling.Domain.ScheduleAggregate;
 using LowPressureZone.Scheduling.Domain.ScheduleAggregate.ClashSlotEntity;
 using LowPressureZone.Scheduling.Domain.ScheduleAggregate.HourlySlotEntity;
+using LowPressureZone.Scheduling.Domain.ScheduleAggregate.HourlySlotEntity.PrerecordedMixEntity;
 using LowPressureZone.Scheduling.Domain.UploadedMediaAggregate;
 using Microsoft.EntityFrameworkCore;
 
@@ -43,8 +44,8 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
         
         Schedule.OnModelCreating(modelBuilder);
         HourlySlot.OnModelCreating(modelBuilder);
+        PrerecordedMix.OnModelCreating(modelBuilder);
         ClashSlot.OnModelCreating(modelBuilder);
-        
 
         modelBuilder.Entity<Setting>().HasIndex(nameof(Setting.Key)).IsUnique();
     }

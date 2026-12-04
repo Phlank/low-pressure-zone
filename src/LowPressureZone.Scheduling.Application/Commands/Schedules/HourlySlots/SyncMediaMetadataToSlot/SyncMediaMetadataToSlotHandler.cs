@@ -62,4 +62,11 @@ public class SyncMediaMetadataToSlotHandler(IDbContextOutbox<DataContext> outbox
         await outbox.SaveChangesAndFlushMessagesAsync(CancellationToken.None);
         return Results.Ok<string>();
     }
+
+    public enum Recoverability
+    {
+        Unrecoverable,
+        RecoveryImminent,
+        RecoveryPossibleWithIntervention
+    }
 }

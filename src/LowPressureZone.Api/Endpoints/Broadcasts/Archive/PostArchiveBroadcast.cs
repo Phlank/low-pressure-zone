@@ -73,13 +73,14 @@ public class PostArchiveBroadcast(
         if (string.IsNullOrEmpty(externalBroadcast.Recording?.DownloadUrl))
             ThrowError(r => r.Id, "Broadcast recording is not available");
 
-        var recordingStreamResult = await downloader.GetStreamAsync(externalBroadcast.Id);
+        var recordingStreamResult = await downloader.DownloadFileAsync(externalBroadcast.Id);
         this.ThrowIfError(recordingStreamResult, ArchiveError);
+        var tempPath = recordingStreamResult.Value;
         
-        await using var stream = recordingStreamResult.Value;
         var fileName = MixFile.GetMixFileName(streamerResult.Value.DisplayName, externalBroadcast.TimestampStart);
         var path = pathResolver.ResolveFilePath(AzuraCastMediaDirectory.Archives, fileName);
-        var uploadResult = await s3.PutObjectAsync(stream, path, ct);
+        var uploadResult = await s3.PutObjectAsync(tempPath, path, ct);
+        File.Delete(tempPath);
         if (uploadResult.HttpStatusCode != System.Net.HttpStatusCode.OK)
             ThrowError("Unable to upload media.", 500);
         

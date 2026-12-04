@@ -7,10 +7,10 @@ using Amazon.Runtime;
 using Amazon.S3;
 using FastEndpoints;
 using FastEndpoints.OpenApi;
+using JasperFx;
 using JasperFx.CodeGeneration;
 using JasperFx.CodeGeneration.Model;
 using LowPressureZone.Adapter.AzuraCast;
-using LowPressureZone.Adapter.AzuraCast.Exceptions;
 using LowPressureZone.Adapter.AzuraCast.Extensions;
 using LowPressureZone.Api.Auth;
 using LowPressureZone.Api.Services.AzuraCast;
@@ -21,10 +21,10 @@ using LowPressureZone.Identity.Entities;
 using LowPressureZone.Infrastructure;
 using LowPressureZone.Infrastructure.Configuration;
 using LowPressureZone.Infrastructure.Configuration.Streaming;
-using LowPressureZone.Infrastructure.Emails;
 using LowPressureZone.Infrastructure.Extensions;
+using LowPressureZone.Infrastructure.Factories;
+using LowPressureZone.Infrastructure.Messaging.Exceptions;
 using LowPressureZone.Scheduling.Application;
-using LowPressureZone.Scheduling.Domain.BroadcastAggregate.Events;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
@@ -67,14 +67,7 @@ public static class WebApplicationBuilderExtensions
         services.Configure<AzuraCastInstallationConfiguration>(builder.Configuration
                                                                       .GetSection(AzuraCastInstallationConfiguration
                                                                                       .Name));
-        
-        services.Configure<AWSOptions>(options =>
-        {
-            options.Credentials = new BasicAWSCredentials(builder.Configuration["AwsConfiguration:AccessKey"]!,
-                                                          builder.Configuration["AwsConfiguration:SecretKey"]!);
-            options.Region = RegionEndpoint.GetBySystemName(builder.Configuration["AwsConfiguration:Region"]!);
-        });
-        
+
         services.AddCors(options =>
         {
             options.AddPolicy("Frontend",
@@ -98,6 +91,7 @@ public static class WebApplicationBuilderExtensions
         builder.AddQuartz();
         builder.ConfigureAndAddIdentity();
         builder.AddFluentEmail();
+        builder.AddAws();
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddFastEndpoints(options =>
         {
@@ -114,24 +108,29 @@ public static class WebApplicationBuilderExtensions
             opts.Discovery.CustomizeHandlerDiscovery(scanner => scanner.Excludes.WithNameSuffix("Handler"));
             opts.Discovery.IncludeAssembly(Assembly.Load("LowPressureZone.Scheduling.Application"));
             opts.Discovery.IncludeAssembly(Assembly.Load("LowPressureZone.Identity.Application"));
+            opts.Discovery.IncludeAssembly(Assembly.Load("LowPressureZone.Infrastructure"));
             opts.ServiceLocationPolicy = ServiceLocationPolicy.AlwaysAllowed;
 
-            opts.PersistMessagesWithPostgresql(dataConnectionString);
             opts.UseEntityFrameworkCoreTransactions();
+            if (!builder.Environment.IsEnvironment("Testing"))
+            {
+                opts.PersistMessagesWithPostgresql(dataConnectionString);
+                opts.AutoBuildMessageStorageOnStartup = AutoCreate.CreateOrUpdate;
+                opts.Policies.UseDurableLocalQueues();
+                opts.Policies.UseDurableOutboxOnAllSendingEndpoints();
+            }
 
-            opts.Policies.OnException<IntegrationException>()
-                .RetryWithCooldown([.. Enumerable.Repeat(TimeSpan.FromSeconds(10), 25)]).Then
+            opts.Policies.OnException<UnrecoverableApplicationResultException>()
                 .SendAdminEmail().Then
                 .MoveToErrorQueue();
-            opts.Policies.OnException<AzuraCastStateException>()
-                .RetryWithCooldown([.. Enumerable.Repeat(TimeSpan.FromSeconds(10), 25)]).Then
+            opts.Policies.OnException<InterventionNeededApplicationResultException>()
                 .SendAdminEmail().Then
                 .MoveToErrorQueue();
-
-            opts.Policies.ForMessagesOfType<BroadcastArchived>().DelayedFor(TimeSpan.FromMinutes(2));
+            opts.Policies.OnException<RecoverableApplicationResultException>()
+                .RetryWithCooldown([.. Enumerable.Repeat(TimeSpan.FromMinutes(1), 25)]).Then
+                .SendAdminEmail().Then
+                .MoveToErrorQueue();
         });
-        builder.Services.AddDefaultAWSOptions((provider) => provider.GetRequiredService<IOptions<AWSOptions>>().Value);
-        builder.Services.AddAWSService<IAmazonS3>();
         builder.Services.OpenApiDocument();
         builder.Services.AddHostedService<NightlyTaskService>();
         builder.Services.AddHostedService<BroadcastSyncService>();
@@ -140,6 +139,7 @@ public static class WebApplicationBuilderExtensions
         builder.Services.RegisterServicesFromLowPressureZoneSchedulingApplication();
         builder.Services.RegisterServicesFromLowPressureZoneInfrastructure();
         builder.Services.RegisterServicesFromLowPressureZoneAdapterAzuraCast();
+        builder.Services.AddSingleton(typeof(IAppResultFactory<>), typeof(AppResultFactory<>));
     }
 
     private static void AddDatabases(this WebApplicationBuilder builder)
@@ -262,12 +262,40 @@ public static class WebApplicationBuilderExtensions
 
     private static void AddAws(this WebApplicationBuilder builder)
     {
-        var awsConfig = builder.Configuration.GetSection("AwsConfiguration").Get<AwsConfiguration>() ??
-                        throw new InvalidOperationException();
-        var credentials = new BasicAWSCredentials(awsConfig.AccessKey, awsConfig.SecretKey);
-        AmazonS3Config config = string.IsNullOrEmpty(awsConfig.Endpoint)
-                                    ? new() { RegionEndpoint = RegionEndpoint.GetBySystemName(awsConfig.Region) }
-                                    : new() { ServiceURL = awsConfig.Endpoint, ForcePathStyle = true };
-        builder.Services.AddSingleton<IAmazonS3>(_ => new AmazonS3Client(credentials, config));
+        builder.Services.Configure<AwsConfiguration>(builder.Configuration.GetSection(AwsConfiguration.Name));
+        builder.Services.Configure<AWSOptions>(options =>
+        {
+            options.Credentials = new BasicAWSCredentials(builder.Configuration["AwsConfiguration:AccessKey"]!,
+                                                          builder.Configuration["AwsConfiguration:SecretKey"]!);
+            options.Region = RegionEndpoint.GetBySystemName(builder.Configuration["AwsConfiguration:Region"]!);
+            var endpoint = builder.Configuration["AwsConfiguration:Endpoint"];
+            if (!string.IsNullOrEmpty(endpoint))
+            {
+                options.DefaultClientConfig.ServiceURL = endpoint;
+            }
+        });
+        
+        builder.Services.AddDefaultAWSOptions(provider => provider.GetRequiredService<IOptions<AWSOptions>>().Value);
+        builder.Services.AddSingleton<BasicAWSCredentials>(provider =>
+        {
+            var config = provider.GetRequiredService<IOptions<AwsConfiguration>>().Value;
+            Console.WriteLine($"{config.AccessKey}, {config.SecretKey}");
+            return new BasicAWSCredentials(config.AccessKey, config.SecretKey);
+        });
+        builder.Services.AddSingleton<IAmazonS3>(provider =>
+        {
+            var config = provider.GetRequiredService<IOptions<AwsConfiguration>>().Value;
+            var credentials = provider.GetRequiredService<BasicAWSCredentials>();
+            var s3Config = new AmazonS3Config
+            {
+                RegionEndpoint = RegionEndpoint.GetBySystemName(config.Region)
+            };
+            if (!string.IsNullOrEmpty(config.Endpoint))
+            {
+                s3Config.ServiceURL = config.Endpoint;
+                s3Config.ForcePathStyle = true;
+            }
+            return new AmazonS3Client(credentials, s3Config);
+        });
     }
 }

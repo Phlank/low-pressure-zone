@@ -23,7 +23,10 @@ var pgAdmin = postgres.WithPgAdmin(cfg =>
                                    },
                                    containerName: "lpz-pgAdmin");
 
-var azuracast = builder.AddContainer("azuracast", "ghcr.io/azuracast/azuracast", "0.23.9")
+var localStackPort = builder.Configuration.GetValue<int>("AppHost:Ports:LocalStack")!;
+var localStack = builder.AddLpzLocalStack();
+
+var azuracast = builder.AddContainer("azuracast", "ghcr.io/azuracast/azuracast", "0.24.1")
                        .WithBindMount($"{bindMountDirectory}/azuracast/stations",
                                       "/var/azuracast/stations",
                                       isReadOnly: false)
@@ -33,8 +36,8 @@ var azuracast = builder.AddContainer("azuracast", "ghcr.io/azuracast/azuracast",
                        .WithBindMount($"{bindMountDirectory}/azuracast/mysql",
                                       "/var/lib/mysql",
                                       isReadOnly: false)
-                       .WithBindMount($"{bindMountDirectory}/azuracast/uploads",
-                                      "/var/lib/azuracast/storage/uploads",
+                       .WithBindMount($"{bindMountDirectory}/azuracast/recordings",
+                                      "/var/lib/azuracast/storage/recordings",
                                       isReadOnly: false)
                        .WithHttpEndpoint(8650, 80, "Web", isProxied: false)
                        .WithHttpEndpoint(8651, 8030, "Streaming", isProxied: false)
@@ -45,7 +48,8 @@ var azuracast = builder.AddContainer("azuracast", "ghcr.io/azuracast/azuracast",
                        {
                            environment.EnvironmentVariables.Add("MARIADB_AUTO_UPGRADE", "1");
                            environment.EnvironmentVariables.Add("MARIADB_RANDOM_ROOT_PASSWORD", "1");
-                       });
+                       })
+                       .WithReference(localStack.LocalStack);
 
 var icecast = builder.AddContainer("icecast", "deepcomp/icecast2", "2.4.4")
                      .WithBindMount($"{bindMountDirectory}/icecast2/icecast.xml",
@@ -73,9 +77,6 @@ var localStackOptions = new LocalStackOptions(useLocalStack: true,
                                                                                                 .GetValue<
                                                                                                     int>("AppHost:Ports:LocalStack")
                                                                                                 !));
-
-var localStackPort = builder.Configuration.GetValue<int>("AppHost:Ports:LocalStack")!;
-var localStack = builder.AddLpzLocalStack();
 
 var api = builder.AddDotnetProject("lpz-api", "../LowPressureZone.Api/LowPressureZone.Api.csproj")
                  .AddConfigurationToEnvironment(builder.Configuration.GetSection("LowPressureZone"))

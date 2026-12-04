@@ -64,7 +64,7 @@ including identity management, scheduling, news, and prerecorded DJ set uploads.
 endpoints used for disconnecting DJs from the radio and doing other management of the AzuraCast deployment.
 
 FastEndpoints is used for building out API endpoints. Entity Framework Core is used for database interaction and
-migrations. Hangfire is used to manage scheduled and delayed tasks.
+migrations. Quarts.NET is used to manage scheduled and delayed tasks.
 
 ## Contributing
 
