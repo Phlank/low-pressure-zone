@@ -11,7 +11,7 @@
         <PackageReference Include="FastEndpoints" Version="9.0.0" />
         <PackageReference Include="FastEndpoints.Generator" Version="9.0.0" PrivateAssets="all" />
         <PackageReference Include="FluentValidation" Version="12.2.0" />
-        <PackageReference Include="jcamp.FluentEmail.Core" Version="4.0.0" />
+        <PackageReference Include="jcamp.FluentEmail.Core" Version="5.0.0" />
     </ItemGroup>
 
 </Project>
