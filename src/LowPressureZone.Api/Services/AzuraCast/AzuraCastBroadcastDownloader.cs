@@ -28,10 +28,15 @@ public class AzuraCastBroadcastDownloader(IAzuraCastClient azuraCastClient)
 
         await using var webStream = await downloadResult.Value.ReadAsStreamAsync();
         var tempPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
-        await using (var fileWrite = File.OpenWrite(tempPath))
+        try
         {
+            await using var fileWrite = File.OpenWrite(tempPath);
             await webStream.CopyToAsync(fileWrite);
-            fileWrite.Close();
+        }
+        catch
+        {
+            File.Delete(tempPath);
+            throw;
         }
         
         return Results.Ok(tempPath);
