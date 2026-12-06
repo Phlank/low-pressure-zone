@@ -1,10 +1,16 @@
 ﻿using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Amazon;
+using Amazon.Extensions.NETCore.Setup;
+using Amazon.Runtime;
+using Amazon.S3;
 using FastEndpoints;
 using FastEndpoints.OpenApi;
+using JasperFx;
 using JasperFx.CodeGeneration;
 using JasperFx.CodeGeneration.Model;
+using LowPressureZone.Adapter.AzuraCast;
 using LowPressureZone.Adapter.AzuraCast.Extensions;
 using LowPressureZone.Api.Auth;
 using LowPressureZone.Api.Services.AzuraCast;
@@ -15,6 +21,9 @@ using LowPressureZone.Identity.Entities;
 using LowPressureZone.Infrastructure;
 using LowPressureZone.Infrastructure.Configuration;
 using LowPressureZone.Infrastructure.Configuration.Streaming;
+using LowPressureZone.Infrastructure.Extensions;
+using LowPressureZone.Infrastructure.Factories;
+using LowPressureZone.Infrastructure.Messaging.Exceptions;
 using LowPressureZone.Scheduling.Application;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -23,8 +32,12 @@ using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Quartz;
 using Wolverine;
+using Wolverine.EntityFrameworkCore;
+using Wolverine.ErrorHandling;
+using Wolverine.Postgresql;
 using NightlyTaskService = LowPressureZone.Api.Services.NightlyTasks.NightlyTaskService;
 
 namespace LowPressureZone.Api.Extensions;
@@ -54,6 +67,7 @@ public static class WebApplicationBuilderExtensions
         services.Configure<AzuraCastInstallationConfiguration>(builder.Configuration
                                                                       .GetSection(AzuraCastInstallationConfiguration
                                                                                       .Name));
+
         services.AddCors(options =>
         {
             options.AddPolicy("Frontend",
@@ -70,11 +84,14 @@ public static class WebApplicationBuilderExtensions
 
     public static void AddApiServices(this WebApplicationBuilder builder)
     {
+        var dataConnectionString =
+            builder.Configuration.GetConnectionString("Data") ?? throw new InvalidOperationException();
         builder.AddAzuraCast();
         builder.AddDatabases();
         builder.AddQuartz();
         builder.ConfigureAndAddIdentity();
         builder.AddFluentEmail();
+        builder.AddAws();
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddFastEndpoints(options =>
         {
@@ -91,7 +108,28 @@ public static class WebApplicationBuilderExtensions
             opts.Discovery.CustomizeHandlerDiscovery(scanner => scanner.Excludes.WithNameSuffix("Handler"));
             opts.Discovery.IncludeAssembly(Assembly.Load("LowPressureZone.Scheduling.Application"));
             opts.Discovery.IncludeAssembly(Assembly.Load("LowPressureZone.Identity.Application"));
+            opts.Discovery.IncludeAssembly(Assembly.Load("LowPressureZone.Infrastructure"));
             opts.ServiceLocationPolicy = ServiceLocationPolicy.AlwaysAllowed;
+
+            opts.UseEntityFrameworkCoreTransactions();
+            if (!builder.Environment.IsEnvironment("Testing"))
+            {
+                opts.PersistMessagesWithPostgresql(dataConnectionString);
+                opts.AutoBuildMessageStorageOnStartup = AutoCreate.CreateOrUpdate;
+                opts.Policies.UseDurableLocalQueues();
+                opts.Policies.UseDurableOutboxOnAllSendingEndpoints();
+            }
+
+            opts.Policies.OnException<UnrecoverableApplicationResultException>()
+                .SendAdminEmail().Then
+                .MoveToErrorQueue();
+            opts.Policies.OnException<InterventionNeededApplicationResultException>()
+                .SendAdminEmail().Then
+                .MoveToErrorQueue();
+            opts.Policies.OnException<RecoverableApplicationResultException>()
+                .RetryWithCooldown([.. Enumerable.Repeat(TimeSpan.FromMinutes(1), 25)]).Then
+                .SendAdminEmail().Then
+                .MoveToErrorQueue();
         });
         builder.Services.OpenApiDocument();
         builder.Services.AddHostedService<NightlyTaskService>();
@@ -100,6 +138,8 @@ public static class WebApplicationBuilderExtensions
         builder.Services.RegisterServicesFromLowPressureZoneIdentityApplication();
         builder.Services.RegisterServicesFromLowPressureZoneSchedulingApplication();
         builder.Services.RegisterServicesFromLowPressureZoneInfrastructure();
+        builder.Services.RegisterServicesFromLowPressureZoneAdapterAzuraCast();
+        builder.Services.AddSingleton(typeof(IAppResultFactory<>), typeof(AppResultFactory<>));
     }
 
     private static void AddDatabases(this WebApplicationBuilder builder)
@@ -113,10 +153,12 @@ public static class WebApplicationBuilderExtensions
             if (builder.Environment.IsDevelopment()) options.EnableSensitiveDataLogging();
         }).AddDataProtection().PersistKeysToDbContext<IdentityContext>();
         builder.Services.AddDbContext<DataContext>(options =>
-        {
-            options.UseNpgsql(dataConnectionString);
-            if (builder.Environment.IsDevelopment()) options.EnableSensitiveDataLogging();
-        });
+                                                   {
+                                                       options.UseNpgsql(dataConnectionString);
+                                                       if (builder.Environment.IsDevelopment())
+                                                           options.EnableSensitiveDataLogging();
+                                                   },
+                                                   optionsLifetime: ServiceLifetime.Singleton);
     }
 
     private static void AddQuartz(this WebApplicationBuilder builder)
@@ -131,10 +173,7 @@ public static class WebApplicationBuilderExtensions
             {
                 q.UsePersistentStore(store =>
                 {
-                    store.UsePostgres(pg =>
-                    {
-                        pg.ConnectionStringName = "Data";
-                    });
+                    store.UsePostgres(pg => { pg.ConnectionStringName = "Data"; });
                     store.ProvisionSchema();
                 });
             }
@@ -219,5 +258,44 @@ public static class WebApplicationBuilderExtensions
                    .AddFluentEmail("noreply@lowpressurezone.com", "Low Pressure Zone")
                    .AddMailGunSender(mailgunDomain, mailgunApiKey);
         }
+    }
+
+    private static void AddAws(this WebApplicationBuilder builder)
+    {
+        builder.Services.Configure<AwsConfiguration>(builder.Configuration.GetSection(AwsConfiguration.Name));
+        builder.Services.Configure<AWSOptions>(options =>
+        {
+            options.Credentials = new BasicAWSCredentials(builder.Configuration["AwsConfiguration:AccessKey"]!,
+                                                          builder.Configuration["AwsConfiguration:SecretKey"]!);
+            options.Region = RegionEndpoint.GetBySystemName(builder.Configuration["AwsConfiguration:Region"]!);
+            var endpoint = builder.Configuration["AwsConfiguration:Endpoint"];
+            if (!string.IsNullOrEmpty(endpoint))
+            {
+                options.DefaultClientConfig.ServiceURL = endpoint;
+            }
+        });
+        
+        builder.Services.AddDefaultAWSOptions(provider => provider.GetRequiredService<IOptions<AWSOptions>>().Value);
+        builder.Services.AddSingleton<BasicAWSCredentials>(provider =>
+        {
+            var config = provider.GetRequiredService<IOptions<AwsConfiguration>>().Value;
+            Console.WriteLine($"{config.AccessKey}, {config.SecretKey}");
+            return new BasicAWSCredentials(config.AccessKey, config.SecretKey);
+        });
+        builder.Services.AddSingleton<IAmazonS3>(provider =>
+        {
+            var config = provider.GetRequiredService<IOptions<AwsConfiguration>>().Value;
+            var credentials = provider.GetRequiredService<BasicAWSCredentials>();
+            var s3Config = new AmazonS3Config
+            {
+                RegionEndpoint = RegionEndpoint.GetBySystemName(config.Region)
+            };
+            if (!string.IsNullOrEmpty(config.Endpoint))
+            {
+                s3Config.ServiceURL = config.Endpoint;
+                s3Config.ForcePathStyle = true;
+            }
+            return new AmazonS3Client(credentials, s3Config);
+        });
     }
 }

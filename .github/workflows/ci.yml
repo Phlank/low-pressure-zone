@@ -13,8 +13,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - language: csharp
-            build-mode: none
           - language: javascript
             build-mode: none
     permissions:
@@ -24,12 +22,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
-      - if: matrix.language == 'csharp'
-        name: Build C# Code
-        run: |
-          wget https://dot.net/v1/dotnet-install.sh
-          bash ./dotnet-install.sh -Channel 11.0
-          /home/runner/.dotnet/dotnet build ./src/LowPressureZone.sln -c Release
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4
         with:

@@ -10,14 +10,14 @@ init.daemon.pidfile.path := "/var/azuracast/stations/low_pressure_zone_dev/confi
 
 settings.init.compact_before_start := true
 
-environment.set("TZ", {str_afvqa|UTC|str_afvqa}) 
+environment.set("TZ", {str_efxsj|UTC|str_efxsj})
 
 settings.azuracast.liquidsoap_api_port := 8024
-settings.azuracast.api_url := {str_atmgv|http://127.0.0.1:6010/api/internal/1/liquidsoap|str_atmgv}
-settings.azuracast.api_key := {str_nejdw|c4ac878496212b817fc499653388e30fe009243ac2d603c89ea82f269fdbb75851bcc33f3657968f69eba865c65523575363|str_nejdw}
-settings.azuracast.media_path := "/var/azuracast/stations/low_pressure_zone_dev/media"
-settings.azuracast.fallback_path := {str_dhlyv|/usr/local/share/icecast/web/error.mp3|str_dhlyv}
-settings.azuracast.temp_path := {str_idoqo|/var/azuracast/stations/low_pressure_zone_dev/temp|str_idoqo}
+settings.azuracast.api_url := {str_ydpbw|http://127.0.0.1:6010/api/internal/1/liquidsoap|str_ydpbw}
+settings.azuracast.api_key := {str_scnfz|0214fa42b95f7e21f9f3e1e99b67c1e5d0b96a7299d8c522ab606c35f01845dabfeaff5229014d33e1ce14daf009a82bd2b7|str_scnfz}
+settings.azuracast.media_path := "api"
+settings.azuracast.fallback_path := {str_vxdla|/usr/local/share/icecast/web/error.mp3|str_vxdla}
+settings.azuracast.temp_path := {str_bufjg|/var/azuracast/stations/low_pressure_zone_dev/temp|str_bufjg}
 
 settings.azuracast.compute_autocue := false
 
@@ -29,13 +29,13 @@ settings.azuracast.crossfade_smart_high := -15.00
 settings.azuracast.crossfade_smart_medium := -32.00
 settings.azuracast.crossfade_smart_margin := 8.00
 
-settings.azuracast.live_broadcast_text := {str_fyzdv|Live Broadcast|str_fyzdv}
+settings.azuracast.live_broadcast_text := {str_ezjmx|Live Broadcast|str_ezjmx}
 
 # Start HTTP API Server
 azuracast.start_http_api()
 
 
-playlist_rotation = playlist(id={str_wrwvn|playlist_rotation|str_wrwvn},mime_type="audio/x-mpegurl",mode="randomize",reload_mode="watch","/var/azuracast/stations/low_pressure_zone_dev/playlists/playlist_rotation.m3u")
+playlist_rotation = playlist(id={str_ouvvm|playlist_rotation|str_ouvvm},mime_type="audio/x-mpegurl",mode="randomize",reload_mode="watch","/var/azuracast/stations/low_pressure_zone_dev/playlists/playlist_rotation.m3u")
 
 # Standard Playlists
 radio = random(id="standard_playlists", weights=[3], [playlist_rotation])
@@ -67,7 +67,7 @@ radio_without_live = radio
 ignore(radio_without_live)
 
 # Live Broadcasting
-live = input.harbor({str_ggzrn|/live|str_ggzrn}, id = "input_streamer", port = 8030, auth = azuracast.dj_auth, icy = true, icy_metadata_charset = {str_dawxg|UTF-8|str_dawxg}, metadata_charset = {str_wgjng|UTF-8|str_wgjng}, buffer = 5.00, max = 10.00)
+live = input.harbor({str_zobbn|/live|str_zobbn}, id = "input_streamer", port = 8030, auth = azuracast.dj_auth, icy = true, icy_metadata_charset = {str_yqjrj|UTF-8|str_yqjrj}, metadata_charset = {str_jqyqv|UTF-8|str_jqyqv}, buffer = 5.00, max = 10.00)
 live.on_connect(synchronous=false, azuracast.live_connected)
 live.on_disconnect(synchronous=false, azuracast.live_disconnected)
 
@@ -93,7 +93,7 @@ radio = fallback(
         fun (_, s) -> begin
             log("executing transition to live")
             s
-        end, 
+        end,
         fun (_, s) -> begin
             s
         end
@@ -116,6 +116,29 @@ end
 # Continuously check on live.
 source.methods(radio).on_frame(synchronous=true, check_live)
 
+# Record Live Broadcasts
+output.file(
+    %ffmpeg(format="mp3", %audio(codec="libmp3lame", ac=2, ar=44100, b="320k")),
+    fun () -> begin
+        if (azuracast.live_enabled()) then
+            time.string("#{settings.azuracast.temp_path()}/#{azuracast.live_dj()}/stream_%Y%m%d-%H%M%S.mp3.tmp")
+        else
+            ""
+        end
+    end,
+    live,
+    fallible=true,
+    on_close=fun (tempPath) -> begin
+        newPath = string.replace(pattern=".tmp$", (fun(_) -> ""), tempPath)
+
+        log("Recording stopped: Switching from #{tempPath} to #{newPath}")
+
+        file.move(force=true, tempPath, newPath)
+
+        ()
+    end
+)
+
 # Allow for Telnet-driven insertion of custom metadata.
 azuracast.utilities.add_custom_metadata_command(id="custom_metadata", radio)
 
@@ -129,9 +152,9 @@ source.methods(radio).on_metadata(synchronous=false, azuracast.send_feedback)
 radio = azuracast.handle_jingle_mode(radio)
 
 # Local Broadcasts
-output.icecast(%ffmpeg(format="mp3", %audio(codec="libmp3lame", ac=2, ar=44100, b="320k")), id="local_1", host = {str_hanei|127.0.0.1|str_hanei}, port = 8020, password = {str_vrmvu|qrEE7aHQ|str_vrmvu}, mount = {str_evlvj|/live-320|str_evlvj}, name = {str_xuszd|Low Pressure Zone Dev|str_xuszd}, description = {str_gjugi||str_gjugi}, genre = {str_lkaqs||str_lkaqs}, public = false, encoding = {str_yfehs|UTF-8|str_yfehs}, radio)
-output.icecast(%ffmpeg(format="mp3", %audio(codec="libmp3lame", ac=2, ar=44100, b="256k")), id="local_2", host = {str_jsujd|127.0.0.1|str_jsujd}, port = 8020, password = {str_vnjdi|qrEE7aHQ|str_vnjdi}, mount = {str_ghkpt|/live-256|str_ghkpt}, name = {str_envhd|Low Pressure Zone Dev|str_envhd}, description = {str_dadaf||str_dadaf}, genre = {str_gcltj||str_gcltj}, public = true, encoding = {str_prtvf|UTF-8|str_prtvf}, radio)
-output.icecast(%ffmpeg(format="mp3", %audio(codec="libmp3lame", ac=2, ar=44100, b="192k")), id="local_3", host = {str_gxgom|127.0.0.1|str_gxgom}, port = 8020, password = {str_lddxq|qrEE7aHQ|str_lddxq}, mount = {str_uybnn|/live-192|str_uybnn}, name = {str_lxfdn|Low Pressure Zone Dev|str_lxfdn}, description = {str_xmhxk||str_xmhxk}, genre = {str_xrirg||str_xrirg}, public = true, encoding = {str_qglkd|UTF-8|str_qglkd}, radio)
-output.icecast(%ffmpeg(format="mp3", %audio(codec="libmp3lame", ac=2, ar=44100, b="128k")), id="local_4", host = {str_elole|127.0.0.1|str_elole}, port = 8020, password = {str_skgpz|qrEE7aHQ|str_skgpz}, mount = {str_bvsus|/live-128|str_bvsus}, name = {str_sylaf|Low Pressure Zone Dev|str_sylaf}, description = {str_kyxqa||str_kyxqa}, genre = {str_kvzku||str_kvzku}, public = true, encoding = {str_nrnbs|UTF-8|str_nrnbs}, radio)
+output.icecast(%ffmpeg(format="mp3", %audio(codec="libmp3lame", ac=2, ar=44100, b="320k")), id="local_1", host = {str_aquml|127.0.0.1|str_aquml}, port = 8020, password = {str_npadf|7Xn4AP9Q|str_npadf}, mount = {str_ovrda|/320|str_ovrda}, name = {str_cyvml|Low Pressure Zone Dev|str_cyvml}, description = {str_sufgk||str_sufgk}, genre = {str_jefqf||str_jefqf}, public = true, encoding = {str_dkuyw|UTF-8|str_dkuyw}, radio)
+output.icecast(%ffmpeg(format="mp3", %audio(codec="libmp3lame", ac=2, ar=44100, b="256k")), id="local_2", host = {str_kwrfg|127.0.0.1|str_kwrfg}, port = 8020, password = {str_xuvoy|7Xn4AP9Q|str_xuvoy}, mount = {str_ghhji|/256|str_ghhji}, name = {str_iozaj|Low Pressure Zone Dev|str_iozaj}, description = {str_gqbau||str_gqbau}, genre = {str_rftni||str_rftni}, public = true, encoding = {str_khqwg|UTF-8|str_khqwg}, radio)
+output.icecast(%ffmpeg(format="mp3", %audio(codec="libmp3lame", ac=2, ar=44100, b="192k")), id="local_3", host = {str_zcfpi|127.0.0.1|str_zcfpi}, port = 8020, password = {str_sgvhv|7Xn4AP9Q|str_sgvhv}, mount = {str_fykvm|/192|str_fykvm}, name = {str_zgyry|Low Pressure Zone Dev|str_zgyry}, description = {str_jmxvj||str_jmxvj}, genre = {str_tohwb||str_tohwb}, public = true, encoding = {str_dphqi|UTF-8|str_dphqi}, radio)
+output.icecast(%ffmpeg(format="mp3", %audio(codec="libmp3lame", ac=2, ar=44100, b="128k")), id="local_4", host = {str_ridex|127.0.0.1|str_ridex}, port = 8020, password = {str_cdysv|7Xn4AP9Q|str_cdysv}, mount = {str_swjly|/128|str_swjly}, name = {str_lcnrv|Low Pressure Zone Dev|str_lcnrv}, description = {str_utzwr||str_utzwr}, genre = {str_hjmjw||str_hjmjw}, public = true, encoding = {str_mpfua|UTF-8|str_mpfua}, radio)
 
 # Remote Relays
