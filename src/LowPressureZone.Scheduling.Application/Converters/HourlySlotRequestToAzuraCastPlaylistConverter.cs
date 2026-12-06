@@ -16,7 +16,7 @@ public sealed class HourlySlotRequestToAzuraCastPlaylistConverter : IConverter<H
     public Result<StationPlaylist, ValidationFailure> Convert(HourlySlot slot)
     {
         var title = string.IsNullOrWhiteSpace(slot.Subtitle)
-                        ? slot.Schedule.TimeRange.StartsAt.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+                        ? slot.TimeRange.StartsAt.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
                         : slot.Subtitle;
 
         var playlistEnd = slot.TimeRange.StartsAt.AddHours(slot.TimeRange.Duration).AddMinutes(5);
