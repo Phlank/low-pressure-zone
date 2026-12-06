@@ -4,6 +4,6 @@ namespace LowPressureZone.Infrastructure.Messaging;
 
 public interface IConsumerExceptionThrower
 {
-    void ThrowIfMessageError<T>(
+    void ThrowIfMessagingError<T>(
         ApplicationResult<T> result);
 }

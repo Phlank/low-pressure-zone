@@ -8,10 +8,8 @@ using LowPressureZone.Api.Services.AzuraCast;
 using LowPressureZone.Core;
 using LowPressureZone.Core.Application;
 using LowPressureZone.Data;
-using LowPressureZone.Infrastructure.Configuration;
 using LowPressureZone.Infrastructure.Factories;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 using Wolverine;
 using Wolverine.EntityFrameworkCore;
 
@@ -21,8 +19,7 @@ namespace LowPressureZone.Scheduling.Application.Commands.Broadcasts.SyncMediaMe
 public class SyncMediaMetadataToArchiveHandler(
     IDbContextOutbox<DataContext> outbox,
     IAzuraCastClient azuraCast,
-    IAppResultFactory<SyncMediaMetadataToArchiveHandler> results,
-    IOptions<AzuraCastInstallationConfiguration> azuraCastInstallation)
+    IAppResultFactory<SyncMediaMetadataToArchiveHandler> results)
     : ICommandHandler<SyncMediaMetadataToArchiveCommand, ApplicationResult<NoValue>>
 {
     public async Task<ApplicationResult<NoValue>> ExecuteAsync(SyncMediaMetadataToArchiveCommand command,
@@ -61,13 +58,6 @@ public class SyncMediaMetadataToArchiveHandler(
         if (media.Media is null)
             return results.Err(Recoverability.PossibleAtLaterTime, "Media not yet processed in AzuraCast");
 
-        var archivePlaylistResult = await azuraCast.GetPlaylistByNameAsync(azuraCastInstallation.Value
-                                                                                                .ArchivePlaylistName);
-        if (archivePlaylistResult.IsError)
-            return results.Err(Recoverability.PossibleAtLaterTime,
-                               "Failed to get archive playlist from AzuraCast: " + archivePlaylistResult.Error);
-        var archivePlaylist = archivePlaylistResult.Value;
-
         if (broadcast.UploadedMedia.AzuraCastMediaId is null)
         {
             var link = broadcast.UploadedMedia.LinkAzuraCastMedia(media.Media.Id);
@@ -80,7 +70,6 @@ public class SyncMediaMetadataToArchiveHandler(
         var putRequest = StationMediaMapper.ToRequest(media.Media);
         putRequest.Artist = broadcast.AzuraCastStreamerDisplayName;
         putRequest.Title = externalBroadcast.TimestampStart.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        putRequest.Playlists = [archivePlaylist.Id];
 
         var putResult = await azuraCast.PutMediaAsync(media.Media.Id, putRequest);
         if (putResult.IsError)

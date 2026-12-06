@@ -19,6 +19,6 @@ public class When_BroadcastArchived_SyncAzuraCastMediaMetadataConsumer(
     {
         var command = new SyncMediaMetadataToArchiveCommand(@event.Id);
         var result = await sync.ExecuteAsync(command, CancellationToken.None);
-        thrower.ThrowIfMessageError(result);
+        thrower.ThrowIfMessagingError(result);
     }
 }

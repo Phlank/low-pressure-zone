@@ -17,6 +17,6 @@ public class When_HourlySlotPrerecordedMixMediaLinked_SyncPlaylistToSlotConsumer
     {
         var command = new SyncPlaylistToSlot(@event.Id);
         var result = await sync.ExecuteAsync(command, CancellationToken.None);
-        thrower.ThrowIfMessageError(result);
+        thrower.ThrowIfMessagingError(result);
     }
 }

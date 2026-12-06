@@ -125,7 +125,7 @@ public class HourlySlot : Entity
     public DomainResult<NoValue> Delete()
     {
         var result = Rule.ApplyIntoResult(NoValue.Instance,
-                                          new HourlySlotDeleted(Id, Reminder.JobId),
+                                          new HourlySlotDeleted(Id, Reminder.JobId, PrerecordedMix?.UploadedMediaId),
                                           new CannotChangeSlotAfterItEndsRule(TimeRange));
         if (result.IsSuccess)
         {

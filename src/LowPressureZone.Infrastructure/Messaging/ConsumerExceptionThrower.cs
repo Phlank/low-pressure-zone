@@ -7,7 +7,7 @@ namespace LowPressureZone.Infrastructure.Messaging;
 [RegisterService<IConsumerExceptionThrower>(LifeTime.Singleton)]
 public class ConsumerExceptionThrower : IConsumerExceptionThrower
 {
-    public void ThrowIfMessageError<T>(
+    public void ThrowIfMessagingError<T>(
         ApplicationResult<T> result)
     {
         if (result.IsSuccess) return;

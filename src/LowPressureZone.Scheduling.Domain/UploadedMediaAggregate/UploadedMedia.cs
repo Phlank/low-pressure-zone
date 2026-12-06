@@ -78,7 +78,7 @@ public class UploadedMedia : Entity
 
         return result;
     }
-    
+
     public DomainResult<NoValue> LinkAzuraCastPlaylist(int azuraCastPlaylistId)
     {
         var result = Rule.ApplyIntoEmptyResult(new AzuraCastPlaylistIdMustBeGreaterThan0Rule(azuraCastPlaylistId),
@@ -90,6 +90,19 @@ public class UploadedMedia : Entity
             result = result.WithAdditionalEvents(new UploadedMediaLinkedToPlaylist(Id));
         }
 
+        return result;
+    }
+
+    public DomainResult<NoValue> Cleanup()
+    {
+        var result = Rule.ApplyIntoEmptyResult(new CleanupRequiresLinkedMedia(this))
+                         .WithAdditionalEvents(new UploadedMediaCleanedUp(Id,
+                                                                          AzuraCastMediaId!.Value,
+                                                                          AzuraCastPlaylistId));
+        if (result.IsError) return result;
+        
+        AzuraCastMediaId = null;
+        AzuraCastPlaylistId = null;
         return result;
     }
 }
