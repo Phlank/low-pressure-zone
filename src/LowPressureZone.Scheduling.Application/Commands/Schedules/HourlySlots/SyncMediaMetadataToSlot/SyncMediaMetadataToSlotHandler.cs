@@ -16,7 +16,10 @@ using Wolverine.EntityFrameworkCore;
 namespace LowPressureZone.Scheduling.Application.Commands.Schedules.HourlySlots.SyncMediaMetadataToSlot;
 
 [RegisterService<ICommandHandler<SyncMediaMetadataToSlot, ApplicationResult<NoValue>>>(LifeTime.Scoped)]
-public class SyncMediaMetadataToSlotHandler(IDbContextOutbox<DataContext> outbox, IAzuraCastClient azuraCast, IAppResultFactory<SyncMediaMetadataToSlotHandler> results)
+public class SyncMediaMetadataToSlotHandler(
+    IDbContextOutbox<DataContext> outbox,
+    IAzuraCastClient azuraCast,
+    IAppResultFactory<SyncMediaMetadataToSlotHandler> results)
     : ICommandHandler<SyncMediaMetadataToSlot, ApplicationResult<NoValue>>
 {
     public async Task<ApplicationResult<NoValue>> ExecuteAsync(SyncMediaMetadataToSlot command, CancellationToken ct)
@@ -28,10 +31,8 @@ public class SyncMediaMetadataToSlotHandler(IDbContextOutbox<DataContext> outbox
             return results.Err(Recoverability.Unnecessary, $"HourlySlot with Id {command.SlotId} not found.");
 
         if (slot.PrerecordedMix?.UploadedMedia is null)
-            return results.Err(Recoverability.Unnecessary, $"HourlySlot with Id {command.SlotId} has no uploaded media.");
-
-        if (slot.PrerecordedMix.UploadedMedia.AzuraCastMediaId is not null)
-            return results.Err(Recoverability.Unnecessary, $"HourlySlot with Id {command.SlotId} already has AzuraCastMediaId.");
+            return results.Err(Recoverability.Unnecessary,
+                               $"HourlySlot with Id {command.SlotId} has no uploaded media.");
 
         var fileName = slot.PrerecordedMix.UploadedMedia.FileName;
         var listMedia = await azuraCast.ListMediaAsync(AzuraCastMediaDirectory.Prerecords, fileName);
@@ -47,7 +48,9 @@ public class SyncMediaMetadataToSlotHandler(IDbContextOutbox<DataContext> outbox
         {
             var link = slot.PrerecordedMix.UploadedMedia.LinkAzuraCastMedia(media.Media.Id);
             if (link.IsError)
-                return results.Err(Recoverability.PossibleAtLaterTime, $"Failed to link AzuraCast media for slot {command.SlotId}: {link.Error}");
+                return results.Err(Recoverability.PossibleAtLaterTime,
+                                   $"Failed to link AzuraCast media for slot {command.SlotId}: {link.Error}");
+            outbox.DbContext.UploadedMedia.Update(slot.PrerecordedMix.UploadedMedia);
             await outbox.PublishAllAsync(link.Events);
             await outbox.PublishAsync(new HourlySlotPrerecordedMixMediaLinked(command.SlotId));
         }
@@ -60,7 +63,7 @@ public class SyncMediaMetadataToSlotHandler(IDbContextOutbox<DataContext> outbox
         if (putResult.IsError)
             throw new
                 IntegrationException($"Failed to update media metadata in AzuraCast for slot {command.SlotId}: {putResult.Error}");
-        
+
         await outbox.SaveChangesAndFlushMessagesAsync(CancellationToken.None);
         return results.Ok();
     }
