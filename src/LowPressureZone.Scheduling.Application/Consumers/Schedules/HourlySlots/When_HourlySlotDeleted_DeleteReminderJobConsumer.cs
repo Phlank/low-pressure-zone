@@ -1,6 +1,5 @@
 using LowPressureZone.Scheduling.Domain.ScheduleAggregate.HourlySlotEntity.Events;
 using Quartz;
-using Wolverine;
 using Wolverine.Attributes;
 
 namespace LowPressureZone.Scheduling.Application.Consumers.Schedules.HourlySlots;

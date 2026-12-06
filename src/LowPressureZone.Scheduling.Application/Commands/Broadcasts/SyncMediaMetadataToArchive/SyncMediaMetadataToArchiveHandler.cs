@@ -1,8 +1,6 @@
 using System.Globalization;
 using FastEndpoints;
 using LowPressureZone.Adapter.AzuraCast.Clients;
-using LowPressureZone.Adapter.AzuraCast.Configuration;
-using LowPressureZone.Adapter.AzuraCast.Exceptions;
 using LowPressureZone.Adapter.AzuraCast.Mappers;
 using LowPressureZone.Api.Services.AzuraCast;
 using LowPressureZone.Core;

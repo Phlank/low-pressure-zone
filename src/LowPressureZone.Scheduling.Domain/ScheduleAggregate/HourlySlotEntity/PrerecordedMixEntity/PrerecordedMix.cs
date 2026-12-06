@@ -26,12 +26,6 @@ public class PrerecordedMix : Entity
 
         return Rule.ApplyIntoResult(prerecordedMix);
     }
-    
-    public DomainResult<NoValue> Cleanup()
-    {
-        UploadedMedia = null;
-        return Rule.ApplyIntoResult(NoValue.Value);
-    }
 
     public static void OnModelCreating(ModelBuilder modelBuilder)
     {

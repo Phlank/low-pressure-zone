@@ -5,7 +5,6 @@ using LowPressureZone.Core;
 using LowPressureZone.Core.Application;
 using LowPressureZone.Data;
 using LowPressureZone.Infrastructure.Abstraction;
-using LowPressureZone.Infrastructure.Events;
 using LowPressureZone.Infrastructure.Factories;
 using LowPressureZone.Scheduling.Domain.ScheduleAggregate.HourlySlotEntity;
 using Microsoft.EntityFrameworkCore;
@@ -14,7 +13,7 @@ using Wolverine.EntityFrameworkCore;
 
 namespace LowPressureZone.Scheduling.Application.Commands.Schedules.HourlySlots.SyncPlaylistToSlot;
 
-[RegisterService<ICommandHandler<SyncPlaylistToSlot, Result<string>>>(LifeTime.Scoped)]
+[RegisterService<ICommandHandler<SyncPlaylistToSlot, ApplicationResult<NoValue>>>(LifeTime.Scoped)]
 public class SyncPlaylistToSlotHandler(
     IDbContextOutbox<DataContext> outbox,
     IAzuraCastClient azuraCast,

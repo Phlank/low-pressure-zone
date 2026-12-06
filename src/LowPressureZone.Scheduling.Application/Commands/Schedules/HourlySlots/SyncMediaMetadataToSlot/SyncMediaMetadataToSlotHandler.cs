@@ -5,7 +5,6 @@ using LowPressureZone.Adapter.AzuraCast.Mappers;
 using LowPressureZone.Api.Services.AzuraCast;
 using LowPressureZone.Core;
 using LowPressureZone.Core.Application;
-using LowPressureZone.Core.Domain;
 using LowPressureZone.Data;
 using LowPressureZone.Infrastructure.Factories;
 using LowPressureZone.Scheduling.Application.Extensions;

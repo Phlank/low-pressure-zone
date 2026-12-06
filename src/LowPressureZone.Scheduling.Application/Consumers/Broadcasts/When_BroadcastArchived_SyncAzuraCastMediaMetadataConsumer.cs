@@ -1,5 +1,4 @@
 using FastEndpoints;
-using LowPressureZone.Adapter.AzuraCast.Exceptions;
 using LowPressureZone.Core;
 using LowPressureZone.Core.Application;
 using LowPressureZone.Infrastructure.Messaging;
