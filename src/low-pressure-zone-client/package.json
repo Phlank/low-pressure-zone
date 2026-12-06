@@ -19,7 +19,7 @@
     "@openvue/themes": "1.1.1",
     "@vueuse/core": "^15.0.0",
     "date-fns": "^4.4.0",
-    "dompurify": "^3.4.18",
+    "dompurify": "^3.5.0",
     "marked": "^18.2.1",
     "openvue": "1.1.1",
     "pinia": "^4.1.0",
