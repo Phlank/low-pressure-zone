@@ -13,43 +13,43 @@
         <burst-size>65535</burst-size>
     </limits>
     <authentication>
-        <source-password>qrEE7aHQ</source-password>
-        <relay-password>d9meAtxW</relay-password>
+        <source-password>7Xn4AP9Q</source-password>
+        <relay-password>Tcz4MA7D</relay-password>
         <admin-user>admin</admin-user>
-        <admin-password>HYzEjpcE</admin-password>
+        <admin-password>9RDzztTA</admin-password>
     </authentication>
     <listen-socket>
         <port>8020</port>
     </listen-socket>
     <mount type="normal">
-        <mount-name>/live-320</mount-name>
+        <mount-name>/320</mount-name>
         <charset>UTF8</charset>
         <stream-name>Low Pressure Zone Dev</stream-name>
-        <listenurl>http://localhost:8147/listen/low_pressure_zone_dev/live-320</listenurl>
-        <fallback-mount>/fallback-[320].mp3</fallback-mount>
-        <fallback-override>1</fallback-override>
-    </mount>
-    <mount type="normal">
-        <mount-name>/live-256</mount-name>
-        <charset>UTF8</charset>
-        <stream-name>Low Pressure Zone Dev</stream-name>
-        <listenurl>http://localhost:8147/listen/low_pressure_zone_dev/live-256</listenurl>
+        <listenurl>http://localhost:8650/listen/low_pressure_zone_dev/320</listenurl>
         <fallback-mount>/error.mp3</fallback-mount>
         <fallback-override>1</fallback-override>
     </mount>
     <mount type="normal">
-        <mount-name>/live-192</mount-name>
+        <mount-name>/256</mount-name>
         <charset>UTF8</charset>
         <stream-name>Low Pressure Zone Dev</stream-name>
-        <listenurl>http://localhost:8147/listen/low_pressure_zone_dev/live-192</listenurl>
+        <listenurl>http://localhost:8650/listen/low_pressure_zone_dev/256</listenurl>
         <fallback-mount>/error.mp3</fallback-mount>
         <fallback-override>1</fallback-override>
     </mount>
     <mount type="normal">
-        <mount-name>/live-128</mount-name>
+        <mount-name>/192</mount-name>
         <charset>UTF8</charset>
         <stream-name>Low Pressure Zone Dev</stream-name>
-        <listenurl>http://localhost:8147/listen/low_pressure_zone_dev/live-128</listenurl>
+        <listenurl>http://localhost:8650/listen/low_pressure_zone_dev/192</listenurl>
+        <fallback-mount>/error.mp3</fallback-mount>
+        <fallback-override>1</fallback-override>
+    </mount>
+    <mount type="normal">
+        <mount-name>/128</mount-name>
+        <charset>UTF8</charset>
+        <stream-name>Low Pressure Zone Dev</stream-name>
+        <listenurl>http://localhost:8650/listen/low_pressure_zone_dev/128</listenurl>
         <fallback-mount>/error.mp3</fallback-mount>
         <fallback-override>1</fallback-override>
     </mount>

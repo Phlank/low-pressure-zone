@@ -6,7 +6,6 @@ using LowPressureZone.Adapter.AzuraCast.Clients;
 using LowPressureZone.Api.Constants;
 using LowPressureZone.Api.Constants.Errors;
 using LowPressureZone.Api.Extensions;
-using LowPressureZone.Api.Services;
 using LowPressureZone.Api.Utilities;
 using LowPressureZone.Identity;
 using LowPressureZone.Identity.Entities;
@@ -110,7 +109,7 @@ public class PostRegister(
 
         var createStreamerResult = await userManager.LinkToNewStreamer(user, radioClient);
         if (!createStreamerResult.IsSuccess)
-            await emailService.SendAdminMessage($"Failure to create streamer for new user: {createStreamerResult.Error}",
+            await emailService.SendAdminMessageAsync($"Failure to create streamer for new user: {createStreamerResult.Error}",
                                                 "Streamer creation failed");
 
         invitation.IsRegistered = true;

@@ -1,6 +1,5 @@
 ﻿using FastEndpoints;
-using LowPressureZone.Adapter.AzuraCast.ApiSchema;
-using LowPressureZone.Api.Rules;
+using LowPressureZone.Api.Permissions;
 using LowPressureZone.Scheduling.Domain.BroadcastAggregate;
 
 namespace LowPressureZone.Api.Endpoints.Broadcasts;

@@ -22,6 +22,7 @@ public sealed partial class NightlyTaskService(
         LogNightlyTaskServiceStarted(logger, timeToFirstRun.TotalMinutes);
 
         while (await timer.WaitForNextTickAsync(stoppingToken))
+        {
             try
             {
                 if (isFirstRun)
@@ -31,13 +32,14 @@ public sealed partial class NightlyTaskService(
                 }
 
                 await nightlyBroadcastDeletionModule.DeleteOutOfDateBroadcastsAsync();
-                await nightlyPrerecordedMixCleanupModule.CleanupPrerecordedMixesAsync();
+                await nightlyPrerecordedMixCleanupModule.CleanupOldPrerecordedMixesAsync();
             }
             catch (Exception ex)
             {
                 await emailService.SendAdminException(ex, "Nightly tasks");
                 logger.LogError(ex, "Exception thrown while executing nightly tasks");
             }
+        }
     }
 
     [LoggerMessage(LogLevel.Information, "Nightly task service started, first run in {minutes} minutes")]
