@@ -97,11 +97,14 @@ At this page, you can view the status of all components of the application runni
 
 To ensure database information was seeded correctly, we will log into the application. On the AppHost dashboard:
 
-1. On the AppHost dashboard, open the web client in a new tab using the first URL listed for the `lpz-client` resource
-   on the AppHost dashboard. Log into the site as usual using the admin credentials specified earlier.
-2. On the AppHost dashboard, open the mailpit dashboard in a new tab using the http URL listed for the `mailpit`
+1. On the AppHost dashboard, open the Mailpit dashboard in a new tab using the HTTP URL listed for the `mailpit`
    resource. You should see an email for the two-factor authentication token needed to complete login. Use this token to
    complete the login on the web client tab.
+2. On the AppHost dashboard, open the web client in a new tab using the first URL listed for the `lpz-client` resource
+   on the AppHost dashboard. Reset the password for the admin user using the Reset Password flow. The reset password email
+   should show up in Mailpit. After resetting the password, log into the site as usual using the admin credentials
+   specified.
+3. When logging in, the two factor code should appear in Mailpit.
 
 ## Credentials for other development services
 
