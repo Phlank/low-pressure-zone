@@ -22,8 +22,8 @@ Development for Low Pressure Zone requires the following to be installed on your
 1. Git.
 2. Any functional container
    host ([Docker Desktop](https://www.docker.com/products/docker-desktop/), [Podman](https://podman.io/), etc.).
-3. [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
-4. [Node.js](https://nodejs.org/en) with a major version of 22 or greater.
+3. [.NET 11 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/11.0).
+4. [Node.js](https://nodejs.org/en) with a major version of 24 or greater.
     1. This must be accessible via the PATH.
         1. [Known challenge (Linux)](https://github.com/dotnet/aspire/issues/5571): Using `nvm` to manage the Node.js
            version installed on your machine does not add Node.js binaries to the PATH, but appends them when starting
@@ -31,11 +31,14 @@ Development for Low Pressure Zone requires the following to be installed on your
            AppHost from within JetBrains Rider, as the AppHost doesn't use the typical terminal environment for
            executing commands.
     2. Ensure you have executed `corepack enable` to enable `yarn`, the package manager for the client project.
-5. [JetBrains Rider](https://www.jetbrains.com/rider/) for the IDE.
+5. A free-tier [Localstack](https://www.localstack.cloud) account.
+   1. This is used to simulate the AWS S3 environment locally.
+   2. Set up an instance on port 8660. <br/> <img width="273" height="138" alt="image" src="https://github.com/user-attachments/assets/62440842-ed61-496b-9550-23899c5c7869" />
+7. [JetBrains Rider](https://www.jetbrains.com/rider/) for the IDE.
     1. Free for open-source use.
     2. Cross-platform, formatting and cleanup profiles will be applied uniformly between development environments.
     3. Handles both server and client code extremely well.
-6. [FFMpeg](https://www.ffmpeg.org/) is used for transcoding and altering files uploaded for prerecorded timeslots.
+8. [FFMpeg](https://www.ffmpeg.org/) is used for transcoding and altering files uploaded for prerecorded timeslots.
    This isn't a must-have if the feature you are working on doesn't deal with uploading prerecorded sets. Ensure that
    the binaries directory is included in your PATH.
 
@@ -51,8 +54,9 @@ Development for Low Pressure Zone requires the following to be installed on your
 The development runtime requires some initial setup. This is automated via an `npm` script.
 
 1. In the top-level of the repository, run `npm run initialize-development`.
-2. When prompted, provide information for an admin user's information. These credentials will be how you log into the
-   site when running it locally.
+2. When prompted, provide information for an admin user's information. When logging in, you will need to reset your
+   user's password before being able to successfully log in.
+3. When prompted, enter your Localstack token.
 
 This does two things:
 
@@ -72,6 +76,12 @@ This does two things:
     1. Expand the **LowPressureZone** menu item, then expand the **0. Development Runtime** solution folder.
     2. Right click the **LowPressureZone.Aspire** item and select **Run 'LowPressureZone.Aspire'** in the context menu
        that appears.
+
+## Common permissions issue with mounts
+
+If you are running into issues with AzuraCast not starting or becoming accessible via its web endpoint, make sure that
+the docker user/group has read/write access to those files in `tools/mount/azuracast`. Otherwise, AzuraCast will be
+unable to read from or write to its database.
 
 ## View the AppHost dashboard
 
