@@ -21,7 +21,7 @@ export const usePerformerStore = defineStore('performerStore', () => {
   const performersMap = computed(() => getEntityMap(performers.value))
   const toast = useToast()
 
-  const { isLoading } = useRefresh(
+  const { isLoading, refresh } = useRefresh(
     performersApi.get,
     (data) => {
       performers.value = data
@@ -76,9 +76,8 @@ export const usePerformerStore = defineStore('performerStore', () => {
     performers.value.filter((performer) => performer.isLinkableToTimeslot)
   )
 
-
-
   return {
+    refresh,
     isLoading: isLoading,
     performers: getPerformers,
     linkablePerformers: getLinkablePerformers,

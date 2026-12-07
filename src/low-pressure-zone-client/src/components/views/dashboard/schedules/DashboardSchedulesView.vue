@@ -50,7 +50,7 @@
 
 <script lang="ts" setup>
 import { Skeleton, Tab, TabList, TabPanel, TabPanels, Tabs } from 'openvue'
-import { ref, type Ref, useTemplateRef } from 'vue'
+import { onMounted, ref, type Ref, useTemplateRef } from 'vue'
 import SchedulesGrid from './SchedulesGrid.vue'
 import { useScheduleStore } from '@/stores/scheduleStore.ts'
 import FormDrawer from '@/components/form/FormDrawer.vue'
@@ -59,9 +59,11 @@ import ScheduleForm from '@/components/form/requestForms/ScheduleForm.vue'
 import { useCommunityStore } from '@/stores/communityStore.ts'
 import DeleteDialog from '@/components/dialogs/DeleteDialog.vue'
 import { parseDate } from '@/utils/dateUtils.ts'
+import { usePerformerStore } from '@/stores/performerStore.ts'
 
 const schedules = useScheduleStore()
 const communities = useCommunityStore()
+const performers = usePerformerStore()
 const tabValue: Ref<string | number> = ref('upcoming')
 
 const showFormDrawer = ref(false)
@@ -91,4 +93,8 @@ const handleConfirmDelete = async () => {
   showDeleteDialog.value = false
   deletingSchedule.value = undefined
 }
+
+onMounted(async () => {
+  await Promise.all([performers.refresh(), schedules.refresh()])
+})
 </script>
