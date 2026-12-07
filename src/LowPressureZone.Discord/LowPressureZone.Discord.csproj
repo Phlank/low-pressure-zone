@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Discord.Net" Version="3.20.2" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\LowPressureZone.Core\LowPressureZone.Core.csproj" />
+    </ItemGroup>
+
+</Project>

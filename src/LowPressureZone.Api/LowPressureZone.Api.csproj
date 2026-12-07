@@ -16,6 +16,7 @@
         <PackageReference Include="AWSSDK.Core" Version="4.1.1.3" />
         <PackageReference Include="AWSSDK.Extensions.NETCore.Setup" Version="4.1.0.4" />
         <PackageReference Include="AWSSDK.S3" Version="4.1.4" />
+        <PackageReference Include="Discord.Net" Version="3.20.2" />
         <PackageReference Include="FastEndpoints" Version="9.0.0" />
         <PackageReference Include="FastEndpoints.Generator" Version="9.0.0">
             <PrivateAssets>all</PrivateAssets>
@@ -49,6 +50,7 @@
     <ItemGroup>
         <ProjectReference Include="..\LowPressureZone.Core\LowPressureZone.Core.csproj" />
         <ProjectReference Include="..\LowPressureZone.Data\LowPressureZone.Data.csproj" />
+        <ProjectReference Include="..\LowPressureZone.Discord\LowPressureZone.Discord.csproj" />
         <ProjectReference Include="..\LowPressureZone.Domain\LowPressureZone.Domain.csproj" />
         <ProjectReference Include="..\LowPressureZone.Identity.Application\LowPressureZone.Identity.Application.csproj" />
         <ProjectReference Include="..\LowPressureZone.Scheduling.Application\LowPressureZone.Scheduling.Application.csproj" />

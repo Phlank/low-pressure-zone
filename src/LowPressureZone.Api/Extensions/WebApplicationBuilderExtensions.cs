@@ -5,6 +5,9 @@ using Amazon;
 using Amazon.Extensions.NETCore.Setup;
 using Amazon.Runtime;
 using Amazon.S3;
+using Discord;
+using Discord.Commands;
+using Discord.WebSocket;
 using FastEndpoints;
 using FastEndpoints.OpenApi;
 using JasperFx;
@@ -14,7 +17,9 @@ using LowPressureZone.Adapter.AzuraCast;
 using LowPressureZone.Adapter.AzuraCast.Extensions;
 using LowPressureZone.Api.Auth;
 using LowPressureZone.Api.Services.AzuraCast;
+using LowPressureZone.Api.Services.Discord;
 using LowPressureZone.Data;
+using LowPressureZone.Discord;
 using LowPressureZone.Identity;
 using LowPressureZone.Identity.Application;
 using LowPressureZone.Identity.Entities;
@@ -60,7 +65,7 @@ public static class WebApplicationBuilderExtensions
             options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
             options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
         });
-
+        
         services.Configure<StreamingConfiguration>(builder.Configuration.GetSection(StreamingConfiguration.Name));
         services.Configure<EmailServiceConfiguration>(builder.Configuration.GetSection(EmailServiceConfiguration.Name));
         services.Configure<UrlConfiguration>(builder.Configuration.GetSection(UrlConfiguration.Name));
@@ -92,6 +97,7 @@ public static class WebApplicationBuilderExtensions
         builder.ConfigureAndAddIdentity();
         builder.AddFluentEmail();
         builder.AddAws();
+        builder.AddDiscord();
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddFastEndpoints(options =>
         {
@@ -297,5 +303,13 @@ public static class WebApplicationBuilderExtensions
             }
             return new AmazonS3Client(credentials, s3Config);
         });
+    }
+    
+    private static void AddDiscord(this WebApplicationBuilder builder)
+    {
+        builder.Services.Configure<DiscordConfiguration>(builder.Configuration.GetSection(DiscordConfiguration.Name));
+        builder.Services.AddSingleton<DiscordSocketClient>();
+        builder.Services.AddSingleton<CommandService>();
+        builder.Services.AddHostedService<DiscordService>();
     }
 }
