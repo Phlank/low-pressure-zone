@@ -31,7 +31,7 @@ public class SourceParsingTests
     public void SoundCloud_UsesUploaderAsArtist()
     {
         var json = """{"collection":[{"kind":"track","title":"Thing","permalink_url":"https://soundcloud.com/kahn/thing","user":{"username":"Kahn"}}]}""";
-        var source = new SoundCloudSource(new FakeFactory(), new Pacer(PaceOptions.None), Options.Create(new SoundCloudConfiguration()));
+        var source = new SoundCloudSource(new FakeFactory(), new Pacer(PaceOptions.None), Options.Create(new TrackLookupConfiguration()));
         source.Parse(json).ShouldHaveSingleItem().Artists.ShouldBe(["Kahn"]);
     }
 
