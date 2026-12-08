@@ -1,3 +1,4 @@
+using Discord;
 using Discord.Commands;
 using Discord.WebSocket;
 using LowPressureZone.TrackLookup;
@@ -13,7 +14,7 @@ public static class DiscordWebApplicationBuilderExtensions
         builder.Services.Configure<DiscordConfiguration>(builder.Configuration.GetSection(DiscordConfiguration.Name));
         builder.Services.AddSingleton(new DiscordSocketConfig
         {
-            GatewayIntents = global::Discord.GatewayIntents.MessageContent
+            GatewayIntents = GatewayIntents.MessageContent | GatewayIntents.AllUnprivileged
         });
         builder.Services.AddSingleton<DiscordSocketClient>();
         builder.Services.AddSingleton(new CommandServiceConfig { DefaultRunMode = RunMode.Async });

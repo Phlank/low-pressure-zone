@@ -285,7 +285,6 @@ public static class WebApplicationBuilderExtensions
         builder.Services.AddSingleton<BasicAWSCredentials>(provider =>
         {
             var config = provider.GetRequiredService<IOptions<AwsConfiguration>>().Value;
-            Console.WriteLine($"{config.AccessKey}, {config.SecretKey}");
             return new BasicAWSCredentials(config.AccessKey, config.SecretKey);
         });
         builder.Services.AddSingleton<IAmazonS3>(provider =>
