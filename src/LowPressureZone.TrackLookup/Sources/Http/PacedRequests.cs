@@ -20,7 +20,7 @@ public static class PacedRequests
             {
                 response = await http.SendAsync(request, ct);
             }
-            catch (HttpRequestException e)
+            catch (OperationCanceledException e)
             {
                 throw new SourceUnavailableException($"{request.RequestUri?.Host} unreachable: {e.Message}", e);
             }

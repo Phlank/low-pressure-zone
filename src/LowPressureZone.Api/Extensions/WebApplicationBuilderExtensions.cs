@@ -98,6 +98,7 @@ public static class WebApplicationBuilderExtensions
         builder.AddFluentEmail();
         builder.AddAws();
         builder.AddDiscord();
+        builder.AddTrackLookup();
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddFastEndpoints(options =>
         {

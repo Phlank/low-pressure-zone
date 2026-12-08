@@ -21,7 +21,6 @@ public static class DiscordWebApplicationBuilderExtensions
         builder.Services.AddSingleton(new CommandServiceConfig { DefaultRunMode = RunMode.Async });
         builder.Services.AddSingleton<CommandService>();
         builder.Services.AddSingleton<TextCommandHandler>();
-        builder.Services.AddTrackLookup();
         builder.Services.AddHostedService<DiscordService>();
     }
 }
