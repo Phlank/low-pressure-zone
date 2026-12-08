@@ -8,7 +8,7 @@
         <EnforceCodeStyleInBuild>True</EnforceCodeStyleInBuild>
         <AnalysisLevel>latest-recommended</AnalysisLevel>
         <LangVersion>preview</LangVersion>
-        <Version>1.7.0</Version>
+        <Version>1.9.0</Version>
         <Feature>runtime-async=on</Feature>
     </PropertyGroup>
 
