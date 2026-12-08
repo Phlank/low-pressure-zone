@@ -6,11 +6,19 @@ using Microsoft.Extensions.Options;
 
 namespace LowPressureZone.Discord;
 
-public class DiscordService(IOptions<DiscordConfiguration> config, DiscordSocketClient client, TextCommandHandler commandHandler, ILogger<DiscordService> logger) : BackgroundService
+public class DiscordService(
+    IOptions<DiscordConfiguration> config,
+    DiscordSocketClient client,
+    TextCommandHandler commandHandler,
+    ILogger<DiscordService> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        if (string.IsNullOrWhiteSpace(config.Value.BotToken)) return;
+        if (string.IsNullOrWhiteSpace(config.Value.BotToken))
+        {
+            logger.LogWarning("Discord bot token is not configured; discord service will not start.");
+            return;
+        }
         client.Log += DiscordLogger.Create(logger);
         await commandHandler.InstallCommandsAsync();
         await client.LoginAsync(TokenType.Bot, config.Value.BotToken);
