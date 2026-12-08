@@ -8,7 +8,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace LowPressureZone.TrackLookup;
 
-public static class TrackLookupServiceCollectionExtensions
+public static class TrackLookupWebApplicationBuilderExtensions
 {
     private const string BrowserUserAgent =
         "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
@@ -35,8 +35,11 @@ public static class TrackLookupServiceCollectionExtensions
         builder.Services.AddSingleton<TrackMatcher>();
         builder.Services.AddSingleton<TrackLookupService>();
 
-        var options = builder.Configuration.GetSection("TrackLookup").Get<TrackLookupConfiguration>()!;
-        if (options.UseSoundCloud) builder.Services.AddSingleton<ITrackSource, SoundCloudSource>();
+        var options = builder.Configuration.GetSection("TrackLookup").Get<TrackLookupConfiguration>();
+        if (options is not null)
+        {
+            if (options.UseSoundCloud) builder.Services.AddSingleton<ITrackSource, SoundCloudSource>();
+        }
     }
 
     private static PaceOptions PaceFor(string site) => site switch
