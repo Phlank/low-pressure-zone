@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <RootNamespace>LowPressureZone.TrackLookup</RootNamespace>
+        <Feature>runtime-async=on</Feature>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />
+      <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.0" />
+    </ItemGroup>
+
+</Project>

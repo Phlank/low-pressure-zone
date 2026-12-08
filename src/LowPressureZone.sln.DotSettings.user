@@ -21,7 +21,7 @@
   &lt;Assembly Path="/home/phlank/.nuget/packages/hangfire.core/1.8.25/lib/netstandard2.0/Hangfire.Core.dll" /&gt;
 &lt;/AssemblyExplorer&gt;</s:String>
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=332981f9_002D7f56_002D45dd_002Daf4f_002Df1bbc83dec74/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="All tests from &amp;lt;5. Tests&amp;gt;" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;
-  &lt;Project Location="/home/phlank/source/repos/low-pressure-zone/src" Presentation="&amp;lt;5. Tests&amp;gt;" /&gt;
+  &lt;Project Location="" Presentation="&amp;lt;5. Tests&amp;gt;" /&gt;
 &lt;/SessionState&gt;</s:String>
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=58c56b00_002Df81e_002D48fd_002Da74f_002Dc8e84271fcf4/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="Continuous Testing" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;
   &lt;Solution /&gt;
