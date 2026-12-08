@@ -13,6 +13,7 @@ namespace LowPressureZone.TrackLookup.Lookup;
 /// </list>
 /// </summary>
 public sealed class TrackLookupService(IEnumerable<ITrackSource> sources, TrackMatcher? matcher = null)
+    : ITrackLookupService
 {
     private static readonly LookupResult NotFound = new(MatchVerdict.None, null, null);
 

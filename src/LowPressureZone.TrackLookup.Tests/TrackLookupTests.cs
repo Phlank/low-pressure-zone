@@ -9,6 +9,7 @@ public class TextNormalizerTests
     [Theory]
     [InlineData("Nøcase – Voyage (Original Mix) feat. Someone", "nocase voyage")]
     [InlineData("Voyage (Digital Download)", "voyage")]
+    [InlineData("Tune (WIP)", "tune")]
     [InlineData("(Original Mix)", "original mix")]
     [InlineData("Myca$h ★ Tune ★", "myca$h tune")]
     public void Normalize(string input, string expected)
@@ -40,6 +41,24 @@ public class TrackMatcherTests
     [Fact]
     public void ExactTrack_Matches() =>
         _matcher.Best("Kahn", "Hybrid Kit 6", [Cand("Hybrid Kit 6 (Original Mix)", "Kahn")])!
+            .Verdict.ShouldBe(MatchVerdict.Match);
+
+    [Fact]
+    public void DifferentNumber_IsNotAMatch() =>
+        _matcher.Best("Kahn", "Hybrid Kit 6", [Cand("Hybrid Kit 2", "Kahn")]).ShouldBeNull();
+
+    [Fact]
+    public void PositionPrefix_IsIgnored() =>
+        _matcher.Best("Kahn", "Hand Hook", [Cand("A2 Hand Hook", "Kahn")])!.Verdict.ShouldBe(MatchVerdict.Match);
+
+    [Fact]
+    public void CatalogueNumberPrefix_IsIgnored() =>
+        _matcher.Best("Widdler", "Crunkmas", [new TrackCandidate("DANKFREE007 - The Widdler - Crunkmas [FREE DOWNLOAD]", [], [])])!
+            .Verdict.ShouldBe(MatchVerdict.Match);
+
+    [Fact]
+    public void ArtistTitleWithTrailingCatalogueTag_Matches() =>
+        _matcher.Best("Dublink", "Low Flow", [new TrackCandidate("Dublink - Low Flow [DUPLOCFF003]", ["DUPLOC"], ["dublink low flow"])])!
             .Verdict.ShouldBe(MatchVerdict.Match);
 
     [Fact]

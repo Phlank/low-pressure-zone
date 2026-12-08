@@ -6,15 +6,16 @@ using Microsoft.Extensions.Options;
 
 namespace LowPressureZone.Discord;
 
-public class DiscordService(IOptions<DiscordConfiguration> config, DiscordSocketClient client, ILogger<DiscordService> logger) : BackgroundService
+public class DiscordService(IOptions<DiscordConfiguration> config, DiscordSocketClient client, TextCommandHandler commandHandler, ILogger<DiscordService> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         if (string.IsNullOrWhiteSpace(config.Value.BotToken)) return;
         client.Log += DiscordLogger.Create(logger);
+        await commandHandler.InstallCommandsAsync();
         await client.LoginAsync(TokenType.Bot, config.Value.BotToken);
         await client.StartAsync();
-        
-        throw new NotImplementedException();
+
+        await Task.Delay(Timeout.Infinite, stoppingToken);
     }
 }

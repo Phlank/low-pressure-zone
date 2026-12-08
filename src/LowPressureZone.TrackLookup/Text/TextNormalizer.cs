@@ -7,7 +7,7 @@ namespace LowPressureZone.TrackLookup.Text;
 /// <summary>
 /// Turns titles and names into a comparable form. Two levels:
 /// <see cref="Plain"/> keeps everything (including version tags); <see cref="Normalize"/> also drops
-/// version tags, "feat." credits and bracketed descriptive notes.
+/// version tags, "feat." credits, work-in-progress markers and bracketed format notes.
 /// </summary>
 public static partial class TextNormalizer
 {
@@ -29,6 +29,14 @@ public static partial class TextNormalizer
         bootleg remix rework mix version steppers stepper roller rollers sound system soundsystem
         """);
 
+    /// <summary>Words that say how a track is sold or presented ("Voyage (Digital Download)" is "Voyage").</summary>
+    public static readonly HashSet<string> Format = Words("""
+        digital download downloads dl wav wave mp3 flac aiff 16bit 24bit bit hq hd master mastered premaster
+        preorder pre order out now forthcoming soon premiere preview clip clips snippet teaser promo limited edition
+        repress press pressing lp ep 7 10 12 inch only bandcamp soundcloud release released track audio stream
+        streaming name your price nyp buy purchase link in bio description
+        """);
+
     private static readonly Dictionary<char, string> Letters = new()
     {
         ['ø'] = "o", ['Ø'] = "O", ['đ'] = "d", ['Đ'] = "D", ['ł'] = "l", ['Ł'] = "L", ['æ'] = "ae", ['Æ'] = "AE",
@@ -36,6 +44,9 @@ public static partial class TextNormalizer
     };
 
     private const string Marks = "\u2122\u00a9\u00ae\u2117\u00b0";
+
+    [GeneratedRegex(@"[\(\[]\s*(?:wip|w\.i\.p\.?|work in progress|forthcoming|forth\.?(?=\s))[^\)\]]*[\)\]]|(?<=\S)\s+[-–]?\s*\b(?:wip|w\.i\.p\.?)(?=\s*(?:$|[\(\[]))", Options)]
+    private static partial Regex WipPattern();
 
     [GeneratedRegex(@"[\(\[][^\)\]]*(?:mix|edit|version|remaster|bonus|free|dub|\b(?:" + VersionWords + @")\b)[^\)\]]*[\)\]]", Options)]
     private static partial Regex AnyVersionTag();
@@ -109,7 +120,7 @@ public static partial class TextNormalizer
     public static string Normalize(string? text)
     {
         var original = Fold(text);
-        var folded = AnyVersionTag().Replace(original, " ");
+        var folded = AnyVersionTag().Replace(WipPattern().Replace(original, " "), " ");
         // A title that is nothing but a tag ("(Original Mix)") keeps its words rather than becoming empty.
         if (NonWord().Replace(folded, "").Length == 0) return WordsOnly(FeaturingTail().Replace(original, " "));
         var dropped = DropDescribingBrackets(folded);
@@ -124,6 +135,6 @@ public static partial class TextNormalizer
         Bracket().Replace(text, m =>
         {
             var words = NonAscii().Replace(m.Groups[1].Value, " ").Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            return words.Length > 0 && words.All(Generic.Contains) ? " " : m.Value;
+            return words.Length > 0 && words.All(w => Generic.Contains(w) || Format.Contains(w)) ? " " : m.Value;
         });
 }

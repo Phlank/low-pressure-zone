@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using LowPressureZone.TrackLookup.Text;
 
 namespace LowPressureZone.TrackLookup.Matching;
@@ -5,7 +6,7 @@ namespace LowPressureZone.TrackLookup.Matching;
 /// <summary>
 /// Decides whether a candidate is the wanted track. Rules:
 /// <list type="number">
-/// <item>Titles and artists are compared normalized.</item>
+/// <item>Titles and artists are compared normalized; numbers in titles must agree.</item>
 /// <item>The artist matches through the credit's parts, a "Label - Title" prefix, or by
 /// appearing in the candidate's context text.</item>
 /// <item>Asked for someone's remix: the candidate must name that person, and then they count as the artist;
@@ -14,7 +15,7 @@ namespace LowPressureZone.TrackLookup.Matching;
 /// <item>Thresholds below turn the two scores into Match, Check or None.</item>
 /// </list>
 /// </summary>
-public sealed class TrackMatcher
+public sealed partial class TrackMatcher
 {
     public const double MatchTitle = 0.88;
     public const double MatchArtist = 0.85;
@@ -32,22 +33,43 @@ public sealed class TrackMatcher
     private const double ArtistUnspecified = 0.6;
 
 
+    // A vinyl side or track number written before a title: "A2 Hand Hook", "01 - Intro".
+    // A bare number ("2 The Front") is part of the title and is left alone.
+    [GeneratedRegex(@"^\s*(?:[A-Ha-h]{1,2}\d{1,2}(?:\s*[.)\]:\-\u2013\u2014])?|\d{1,2}\s*[.)\]:\-\u2013\u2014])\s+(?=\S)")]
+    private static partial Regex PositionPrefix();
+
+    // A label's catalogue number closing a title: "Low Flow [DUPLOCFF003]", "Thing (ABC 012)".
+    [GeneratedRegex(@"\s*[\[(]\s*[A-Za-z]{2,}[ -]?\d{2,}[A-Za-z]?\s*[\])]\s*$")]
+    private static partial Regex CatalogueTag();
+
     public MatchScore Score(string artist, string title, TrackCandidate candidate)
     {
         var wantTitle = TextNormalizer.Normalize(title);
         var wanted = ArtistNames.Parts(artist);
         var name = candidate.Name;
+        var untagged = CatalogueTag().Replace(name, "");
+        if (untagged.Length > 0 && !CatalogueTag().IsMatch(title)) name = untagged;
+        var names = new List<string> { name };
+        var unnumbered = PositionPrefix().Replace(name, "", 1);
+        if (unnumbered != name && !PositionPrefix().IsMatch(title)) names.Add(unnumbered);
+
+        double t = 0;
         var have = candidate.Artists.SelectMany(a => ArtistNames.Parts(a)).ToList();
-        double t = Similarity.Ratio(wantTitle, TextNormalizer.Normalize(name));
-        // Label pages often title tracks "Artist - Title".
-        var split = name.IndexOf(" - ", StringComparison.Ordinal);
-        if (split >= 0)
+        foreach (var each in names)
         {
-            t = Math.Max(t, Similarity.Ratio(wantTitle, TextNormalizer.Normalize(name[(split + 3)..])));
-            have.AddRange(ArtistNames.Parts(name[..split]));
+            t = Math.Max(t, Similarity.Title(wantTitle, TextNormalizer.Normalize(each)));
+            // Label pages title tracks "Artist - Title", often behind a catalogue number:
+            // "DANKFREE007 - The Widdler - Crunkmas". Every " - " is tried as the start of the title.
+            for (var split = each.IndexOf(" - ", StringComparison.Ordinal); split >= 0;
+                 split = each.IndexOf(" - ", split + 3, StringComparison.Ordinal))
+            {
+                t = Math.Max(t, Similarity.Title(wantTitle, TextNormalizer.Normalize(each[(split + 3)..])));
+                have.AddRange(ArtistNames.Parts(each[..split]));
+                have.AddRange(ArtistNames.Parts(each[..split].Split(" - ")[^1]));
+            }
         }
 
-        var a = wanted.SelectMany(w => have.Select(h => Similarity.Ratio(w, h))).DefaultIfEmpty(0).Max();
+        var a = wanted.SelectMany(w => have.Select(h => Similarity.Name(w, h))).DefaultIfEmpty(0).Max();
         if (a < ArtistFoundInContext && wanted.Count > 0)
         {
             var around = " " + string.Join(' ', candidate.Context.Where(c => !string.IsNullOrEmpty(c)).Select(TextNormalizer.Normalize)) + " ";

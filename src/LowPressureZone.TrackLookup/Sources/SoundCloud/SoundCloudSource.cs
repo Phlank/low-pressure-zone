@@ -1,3 +1,5 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using System.Text.RegularExpressions;
 using LowPressureZone.TrackLookup.Lookup;
 using LowPressureZone.TrackLookup.Matching;
@@ -12,7 +14,7 @@ namespace LowPressureZone.TrackLookup.Sources.SoundCloud;
 /// Uploader, track title, and the permalink's words are offered as candidate credits, so a track uploaded
 /// by its artist (or its remixer) matches on the uploader's name.
 /// </summary>
-public sealed partial class SoundCloudSource(IHttpClientFactory httpFactory, Pacer pacer, SoundCloudConfiguration configuration) : ITrackSource
+public sealed partial class SoundCloudSource(IHttpClientFactory httpFactory, [FromKeyedServices(Sites.SoundCloud)] Pacer pacer, IOptions<SoundCloudConfiguration> options) : ITrackSource
 {
     private const string Api = "https://api-v2.soundcloud.com";
     private const int Limit = 20;
@@ -28,7 +30,7 @@ public sealed partial class SoundCloudSource(IHttpClientFactory httpFactory, Pac
         ["Accept"] = "application/json", ["Origin"] = "https://soundcloud.com", ["Referer"] = "https://soundcloud.com/"
     };
 
-    private string? _clientId = string.IsNullOrWhiteSpace(configuration.ClientId) ? null : configuration.ClientId;
+    private string? _clientId = string.IsNullOrWhiteSpace(options.Value.ClientId) ? null : options.Value.ClientId;
 
     private HttpClient Http => httpFactory.CreateClient(Sites.HttpClientName);
 
@@ -65,7 +67,7 @@ public sealed partial class SoundCloudSource(IHttpClientFactory httpFactory, Pac
             var result = await Http.GetPacedAsync(pacer, $"{Api}{path}&client_id={id}", ct, ApiHeaders);
             if (result.Ok) return result.Body;
             // The key expired: fetch a fresh one and retry once.
-            if ((int)result.Status is 401 or 403 && attempt == 0 && string.IsNullOrWhiteSpace(configuration.ClientId)) continue;
+            if ((int)result.Status is 401 or 403 && attempt == 0 && string.IsNullOrWhiteSpace(options.Value.ClientId)) continue;
             throw new SourceUnavailableException($"SoundCloud answered {(int)result.Status}");
         }
 

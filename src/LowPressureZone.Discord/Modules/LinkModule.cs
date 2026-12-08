@@ -1,10 +1,13 @@
 using System.Diagnostics;
+using Discord;
 using Discord.Commands;
 using LowPressureZone.Core;
+using LowPressureZone.TrackLookup.Lookup;
+using LowPressureZone.TrackLookup.Matching;
 
 namespace LowPressureZone.Discord.Modules;
 
-public class LinkModule : ModuleBase<SocketCommandContext>
+public class LinkModule(TrackLookupService lookup) : ModuleBase<SocketCommandContext>
 {
     [Command("link")]
     [Summary("Looks up the listen/purchase link of a track.")]
@@ -17,7 +20,23 @@ public class LinkModule : ModuleBase<SocketCommandContext>
             return;
         }
 
-        return;
+        var (artist, title) = parsed.Value;
+        LookupResult result;
+        using (Context.Channel.EnterTypingState())
+        {
+            result = await lookup.LookupAsync(new TrackQuery(artist, title));
+        }
+
+        var url = result.Candidate?.Url;
+        if (!result.Found || url is null)
+        {
+            await ReplyAsync($"Couldn't find a link for {artist} - {title}.", allowedMentions: AllowedMentions.None);
+            return;
+        }
+
+        var label = result.Candidate!.Source ?? result.Source;
+        var prefix = result.Verdict == MatchVerdict.Match ? "" : "Possible match: ";
+        await ReplyAsync($"{prefix}{result.Candidate.Name}{(label is null ? "" : $" ({label})")}\n<{url}>", allowedMentions: AllowedMentions.None);
     }
 
     private Result<(string Artist, string Title), string> ParseTrack(string track)

@@ -5,7 +5,6 @@ using Amazon;
 using Amazon.Extensions.NETCore.Setup;
 using Amazon.Runtime;
 using Amazon.S3;
-using Discord;
 using Discord.Commands;
 using Discord.WebSocket;
 using FastEndpoints;
@@ -17,10 +16,11 @@ using LowPressureZone.Adapter.AzuraCast;
 using LowPressureZone.Adapter.AzuraCast.Extensions;
 using LowPressureZone.Api.Auth;
 using LowPressureZone.Api.Services.AzuraCast;
-using LowPressureZone.Api.Services.Discord;
 using LowPressureZone.Data;
 using LowPressureZone.Discord;
+using LowPressureZone.Discord.Extensions;
 using LowPressureZone.Identity;
+using LowPressureZone.TrackLookup;
 using LowPressureZone.Identity.Application;
 using LowPressureZone.Identity.Entities;
 using LowPressureZone.Infrastructure;
@@ -303,13 +303,5 @@ public static class WebApplicationBuilderExtensions
             }
             return new AmazonS3Client(credentials, s3Config);
         });
-    }
-    
-    private static void AddDiscord(this WebApplicationBuilder builder)
-    {
-        builder.Services.Configure<DiscordConfiguration>(builder.Configuration.GetSection(DiscordConfiguration.Name));
-        builder.Services.AddSingleton<DiscordSocketClient>();
-        builder.Services.AddSingleton<CommandService>();
-        builder.Services.AddHostedService<DiscordService>();
     }
 }
