@@ -8,6 +8,7 @@ using Minerals.StringCases;
 using Quartz;
 using tusdotnet;
 using tusdotnet.Models;
+using tusdotnet.Models.Expiration;
 using tusdotnet.Stores;
 
 namespace LowPressureZone.Api.Extensions;
@@ -23,7 +24,7 @@ public static class WebApplicationExtensions
                 app.MapQuartzDashboard("/quartz-dashboard").AllowAnonymous();
             }
         }
-        
+
         public void UseLpzFastEndpoints() =>
             app.UseFastEndpoints(config =>
             {
@@ -31,7 +32,8 @@ public static class WebApplicationExtensions
                 config.Errors.ResponseBuilder = (failures, ctx, statusCode) =>
                 {
                     return new ValidationProblemDetails(failures
-                                                        .GroupBy(failure => (failure.PropertyName ?? "none").ToCamelCase())
+                                                        .GroupBy(failure =>
+                                                                     (failure.PropertyName ?? "none").ToCamelCase())
                                                         .ToDictionary(failureGrouping => failureGrouping.Key,
                                                                       failureGrouping => failureGrouping
                                                                                          .Select(failure => failure
@@ -61,20 +63,18 @@ public static class WebApplicationExtensions
                            try
                            {
                                var user = context.User;
-                               var config = context.RequestServices.GetRequiredService<IOptions<UploadsConfiguration>>().Value;
-                               var uploadPath = Path.Combine(config.FileLocation,
+                               var config = context.RequestServices.GetRequiredService<IOptions<UploadsConfiguration>>()
+                                                   .Value;
+                               var uploadPath = Path.Combine(config.UploadLocation,
                                                              user.GetIdOrDefault().ToString());
-                           
-                               if (!Directory.Exists(uploadPath))
-                               {
-                                   Directory.CreateDirectory(uploadPath);
-                               }
-                           
+
+                               Directory.CreateDirectory(uploadPath);
+
                                return Task.FromResult(new DefaultTusConfiguration
                                {
                                    Store = new TusDiskStore(uploadPath),
                                    MaxAllowedUploadSizeInBytesLong = config.MaxUploadSize,
-                   
+                                   Expiration = new AbsoluteExpiration(TimeSpan.FromHours(48))
                                });
                            }
                            catch (Exception exception)
