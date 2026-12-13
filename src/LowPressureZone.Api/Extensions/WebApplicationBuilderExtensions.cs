@@ -65,10 +65,11 @@ public static class WebApplicationBuilderExtensions
             options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
             options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
         });
-        
+
         services.Configure<StreamingConfiguration>(builder.Configuration.GetSection(StreamingConfiguration.Name));
         services.Configure<EmailServiceConfiguration>(builder.Configuration.GetSection(EmailServiceConfiguration.Name));
         services.Configure<UrlConfiguration>(builder.Configuration.GetSection(UrlConfiguration.Name));
+        services.Configure<UploadsConfiguration>(builder.Configuration.GetSection(UploadsConfiguration.Name));
         services.Configure<AzuraCastInstallationConfiguration>(builder.Configuration
                                                                       .GetSection(AzuraCastInstallationConfiguration
                                                                                       .Name));
@@ -81,7 +82,13 @@ public static class WebApplicationBuilderExtensions
                                   var siteUrl = builder.Configuration.GetValue<string>("Url:SiteUrl");
                                   policyBuilder.WithOrigins(siteUrl!)
                                                .AllowAnyHeader()
-                                               .WithMethods("GET", "PUT", "POST", "DELETE")
+                                               .WithMethods([
+                                                   "GET", "PUT", "POST", "DELETE", "PATCH", "HEAD",
+                                                   .. tusdotnet.Helpers.CorsHelper.GetAllowedMethods()
+                                               ])
+                                               .WithExposedHeaders([
+                                                   "Location", .. tusdotnet.Helpers.CorsHelper.GetExposedHeaders()
+                                               ])
                                                .AllowCredentials();
                               });
         });
@@ -237,8 +244,8 @@ public static class WebApplicationBuilderExtensions
 
     public static void ConfigureKestrel(this WebApplicationBuilder builder)
     {
-        builder.WebHost.ConfigureKestrel(options => { options.Limits.MaxRequestBodySize = 1024 * 1024 * 1024; });
-        builder.Services.Configure<FormOptions>(options => { options.MultipartBodyLengthLimit = 1024 * 1024 * 1024; });
+        builder.WebHost.ConfigureKestrel(options => { options.Limits.MaxRequestBodySize = 8 * 1024 * 1024; });
+        builder.Services.Configure<FormOptions>(options => { options.MultipartBodyLengthLimit = 8 * 1024 * 1024; });
     }
 
     private static void AddFluentEmail(this WebApplicationBuilder builder)
@@ -281,7 +288,7 @@ public static class WebApplicationBuilderExtensions
                 options.DefaultClientConfig.ServiceURL = endpoint;
             }
         });
-        
+
         builder.Services.AddDefaultAWSOptions(provider => provider.GetRequiredService<IOptions<AWSOptions>>().Value);
         builder.Services.AddSingleton<BasicAWSCredentials>(provider =>
         {
@@ -301,6 +308,7 @@ public static class WebApplicationBuilderExtensions
                 s3Config.ServiceURL = config.Endpoint;
                 s3Config.ForcePathStyle = true;
             }
+
             return new AmazonS3Client(credentials, s3Config);
         });
     }

@@ -42,6 +42,7 @@
         <PackageReference Include="Minerals.StringCases" Version="0.2.2" />
         <PackageReference Include="Scalar.AspNetCore" Version="3.4.3" />
         <PackageReference Include="Shouldly" Version="4.3.0" />
+        <PackageReference Include="tusdotnet" Version="2.13.0" />
         <PackageReference Include="WolverineFx" Version="7.1.0" />
         <PackageReference Include="WolverineFx.EntityFrameworkCore" Version="7.1.0" />
         <PackageReference Include="WolverineFx.Postgresql" Version="7.1.0" />
