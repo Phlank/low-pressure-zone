@@ -7,6 +7,7 @@
         <Nullable>enable</Nullable>
         <UserSecretsId>d52e7478-4814-40f1-87a7-1ae658827aff</UserSecretsId>
         <Feature>runtime-async=on</Feature>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     </PropertyGroup>
 
     <ItemGroup>
