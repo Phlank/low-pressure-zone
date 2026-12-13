@@ -5,6 +5,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <Feature>runtime-async=on</Feature>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     </PropertyGroup>
     
     <ItemGroup>
@@ -15,8 +16,8 @@
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
         <PackageReference Include="Quartz" Version="4.7.3" />
-        <PackageReference Include="WolverineFx" Version="7.0.0-beta.1" />
-        <PackageReference Include="WolverineFx.EntityFrameworkCore" Version="7.0.0-beta.1" />
+        <PackageReference Include="WolverineFx" Version="7.1.0" />
+        <PackageReference Include="WolverineFx.EntityFrameworkCore" Version="7.1.0" />
     </ItemGroup>
     
     <ItemGroup>
