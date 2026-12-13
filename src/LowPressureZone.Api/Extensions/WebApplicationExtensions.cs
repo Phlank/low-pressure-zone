@@ -1,4 +1,5 @@
 using FastEndpoints;
+using LowPressureZone.Identity.Extensions;
 using LowPressureZone.Infrastructure;
 using LowPressureZone.Infrastructure.Configuration;
 using Microsoft.AspNetCore.Mvc;
@@ -55,17 +56,31 @@ public static class WebApplicationExtensions
 
         public void MapTusEndpoints() =>
             app.MapTus("/api/uploads",
-                       async context =>
+                       context =>
                        {
-                           var user = context.User;
-                           var config = context.RequestServices.GetRequiredService<IOptions<UploadsConfiguration>>().Value;
-                           return new DefaultTusConfiguration
+                           try
                            {
-                               Store = new TusDiskStore(Path.Combine(config.FileLocation,
-                                                                     Paths.CleanFileName(user.Identity?.Name ?? "__anonymous"))),
-                               MaxAllowedUploadSizeInBytesLong = config.MaxUploadSize,
+                               var user = context.User;
+                               var config = context.RequestServices.GetRequiredService<IOptions<UploadsConfiguration>>().Value;
+                               var uploadPath = Path.Combine(config.FileLocation,
+                                                             user.GetIdOrDefault().ToString());
+                           
+                               if (!Directory.Exists(uploadPath))
+                               {
+                                   Directory.CreateDirectory(uploadPath);
+                               }
+                           
+                               return Task.FromResult(new DefaultTusConfiguration
+                               {
+                                   Store = new TusDiskStore(uploadPath),
+                                   MaxAllowedUploadSizeInBytesLong = config.MaxUploadSize,
                    
-                           };
+                               });
+                           }
+                           catch (Exception exception)
+                           {
+                               return Task.FromException<DefaultTusConfiguration>(exception);
+                           }
                        })
                .RequireAuthorization();
     }
