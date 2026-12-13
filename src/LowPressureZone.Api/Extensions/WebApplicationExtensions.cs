@@ -1,6 +1,6 @@
 using FastEndpoints;
+using LowPressureZone.Api.Services.Files;
 using LowPressureZone.Identity.Extensions;
-using LowPressureZone.Infrastructure;
 using LowPressureZone.Infrastructure.Configuration;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
@@ -9,7 +9,6 @@ using Quartz;
 using tusdotnet;
 using tusdotnet.Models;
 using tusdotnet.Models.Expiration;
-using tusdotnet.Stores;
 
 namespace LowPressureZone.Api.Extensions;
 
@@ -62,17 +61,13 @@ public static class WebApplicationExtensions
                        {
                            try
                            {
-                               var user = context.User;
                                var config = context.RequestServices.GetRequiredService<IOptions<UploadsConfiguration>>()
                                                    .Value;
-                               var uploadPath = Path.Combine(config.UploadLocation,
-                                                             user.GetIdOrDefault().ToString());
-
-                               Directory.CreateDirectory(uploadPath);
+                               var uploadStore = context.RequestServices.GetRequiredService<IMixUploadStore>();
 
                                return Task.FromResult(new DefaultTusConfiguration
                                {
-                                   Store = new TusDiskStore(uploadPath),
+                                   Store = uploadStore.CreateUserStore(context.User.GetIdOrDefault()),
                                    MaxAllowedUploadSizeInBytesLong = config.MaxUploadSize,
                                    Expiration = new AbsoluteExpiration(TimeSpan.FromHours(48))
                                });

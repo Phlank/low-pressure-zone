@@ -18,6 +18,7 @@ using LowPressureZone.Scheduling.Domain.ScheduleAggregate.HourlySlotEntity;
 using LowPressureZone.Identity;
 using LowPressureZone.Identity.Constants;
 using LowPressureZone.Identity.Entities;
+using LowPressureZone.Infrastructure.Configuration;
 using LowPressureZone.Infrastructure.Configuration.Streaming;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
@@ -47,6 +48,10 @@ public sealed class ApiFixture : AppFixture<Program>
     public TestStreamStatusService StreamStatus => Services.GetRequiredService<TestStreamStatusService>();
 
     public ValueTask<IScheduler> Scheduler => Services.GetRequiredService<ISchedulerFactory>().GetScheduler();
+
+    // Static because the test host, and so its configured upload locations, is shared by every fixture instance.
+    public static string UploadsRoot { get; } =
+        Path.Combine(Path.GetTempPath(), "lpz-tests", Guid.NewGuid().ToString("N"));
 
     protected override void ConfigureApp(IWebHostBuilder a) => a.UseEnvironment("Testing");
 
@@ -106,6 +111,12 @@ public sealed class ApiFixture : AppFixture<Program>
             };
         });
 
+        s.PostConfigure<UploadsConfiguration>(configuration =>
+        {
+            configuration.UploadLocation = Path.Combine(UploadsRoot, "uploads");
+            configuration.ProcessingLocation = Path.Combine(UploadsRoot, "processing");
+        });
+
         s.AddAuthentication(options =>
          {
              options.DefaultScheme = TestAuthHandler.SchemeName;
@@ -128,6 +139,12 @@ public sealed class ApiFixture : AppFixture<Program>
             if (!await roleManager.RoleExistsAsync(roleName))
                 await roleManager.CreateAsync(new AppRole { Id = Guid.NewGuid(), Name = roleName });
         }
+    }
+
+    protected override ValueTask TearDownAsync()
+    {
+        if (Directory.Exists(UploadsRoot)) Directory.Delete(UploadsRoot, recursive: true);
+        return ValueTask.CompletedTask;
     }
 
     /// <summary>
