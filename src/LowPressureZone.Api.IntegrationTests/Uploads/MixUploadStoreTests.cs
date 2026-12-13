@@ -10,7 +10,7 @@ public sealed class MixUploadStoreTests(ApiFixture app) : ApiTestBase(app)
 {
     private const string Route = "/api/uploads";
 
-    private MixUploadStore Store => App.Services.GetRequiredService<MixUploadStore>();
+    private IMixUploadStore Store => App.Services.GetRequiredService<IMixUploadStore>();
 
     [Fact]
     public async Task Anonymous_user_cannot_create_upload()

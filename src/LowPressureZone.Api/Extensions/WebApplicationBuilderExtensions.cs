@@ -16,6 +16,7 @@ using LowPressureZone.Adapter.AzuraCast;
 using LowPressureZone.Adapter.AzuraCast.Extensions;
 using LowPressureZone.Api.Auth;
 using LowPressureZone.Api.Services.AzuraCast;
+using LowPressureZone.Api.Utilities;
 using LowPressureZone.Data;
 using LowPressureZone.Discord;
 using LowPressureZone.Discord.Extensions;
@@ -98,6 +99,7 @@ public static class WebApplicationBuilderExtensions
     {
         var dataConnectionString =
             builder.Configuration.GetConnectionString("Data") ?? throw new InvalidOperationException();
+        builder.AddDataProtection();
         builder.AddAzuraCast();
         builder.AddDatabases();
         builder.AddQuartz();
@@ -165,7 +167,7 @@ public static class WebApplicationBuilderExtensions
         {
             options.UseNpgsql(identityConnectionString);
             if (builder.Environment.IsDevelopment()) options.EnableSensitiveDataLogging();
-        }).AddDataProtection().PersistKeysToDbContext<IdentityContext>();
+        });
         builder.Services.AddDbContext<DataContext>(options =>
                                                    {
                                                        options.UseNpgsql(dataConnectionString);
@@ -173,6 +175,18 @@ public static class WebApplicationBuilderExtensions
                                                            options.EnableSensitiveDataLogging();
                                                    },
                                                    optionsLifetime: ServiceLifetime.Singleton);
+    }
+
+    private static void AddDataProtection(this WebApplicationBuilder builder)
+    {
+        if (AppDomain.CurrentDomain.IsTestRunner())
+        {
+            builder.Services.AddDataProtection();
+        }
+        else
+        {
+            builder.Services.AddDataProtection().PersistKeysToDbContext<IdentityContext>();
+        }
     }
 
     private static void AddQuartz(this WebApplicationBuilder builder)

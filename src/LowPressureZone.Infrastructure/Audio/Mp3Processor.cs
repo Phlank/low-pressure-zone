@@ -1,10 +1,11 @@
 using FastEndpoints;
 using FFMpegCore;
 using FFMpegCore.Enums;
+using Microsoft.Extensions.Logging;
 using LowPressureZone.Core;
 using Results = LowPressureZone.Core.Results;
 
-namespace LowPressureZone.Api.Services.Audio;
+namespace LowPressureZone.Infrastructure.Audio;
 
 [RegisterService<Mp3Processor>(LifeTime.Singleton)]
 public sealed class Mp3Processor(ILogger<Mp3Processor> logger)

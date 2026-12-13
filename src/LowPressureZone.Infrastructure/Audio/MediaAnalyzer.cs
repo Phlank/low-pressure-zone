@@ -1,10 +1,11 @@
 using FastEndpoints;
 using FFMpegCore;
 using FFMpegCore.Exceptions;
+using Microsoft.Extensions.Logging;
 using LowPressureZone.Core;
 using Results = LowPressureZone.Core.Results;
 
-namespace LowPressureZone.Api.Services.Audio;
+namespace LowPressureZone.Infrastructure.Audio;
 
 [RegisterService<MediaAnalyzer>(LifeTime.Singleton)]
 public sealed class MediaAnalyzer(ILogger<MediaAnalyzer> logger)

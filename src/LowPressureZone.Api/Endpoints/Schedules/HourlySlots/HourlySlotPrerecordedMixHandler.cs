@@ -5,6 +5,7 @@ using LowPressureZone.Api.Services.AzuraCast;
 using LowPressureZone.Api.Services.Files;
 using LowPressureZone.Core.Domain;
 using LowPressureZone.Infrastructure.Adapters;
+using LowPressureZone.Infrastructure.Audio;
 using LowPressureZone.Infrastructure.Events;
 using LowPressureZone.Infrastructure.Http;
 using LowPressureZone.Infrastructure.Resolvers;
@@ -16,6 +17,7 @@ namespace LowPressureZone.Api.Endpoints.Schedules.HourlySlots;
 
 [RegisterService<HourlySlotPrerecordedMixHandler>(LifeTime.Scoped)]
 public class HourlySlotPrerecordedMixHandler(
+    FormFileSaver fileSaver,
     PrerecordedMixFileProcessor fileProcessor,
     IAzuraCastMediaPathResolver pathResolver,
     IS3Adapter s3,
@@ -29,13 +31,31 @@ public class HourlySlotPrerecordedMixHandler(
     {
         Debug.Assert(request.File is not null);
 
-        var processResult = await fileProcessor.ProcessPrerecordedMixFileToMp3Async(request, ct);
-        if (processResult.IsError)
-        {
-            return processResult.Switch<UploadedMedia>();
-        }
+        var saveResult = await fileSaver.SaveFormFileAsync(request.File, ct);
+        if (saveResult.IsError)
+            return DomainResult.Err<UploadedMedia>(new RuleError(saveResult.Error, nameof(request.File)));
 
-        var localFilePath = processResult.Value;
+        var savedFilePath = saveResult.Value;
+        string localFilePath;
+        try
+        {
+            var analysisResult = await fileProcessor.AnalyzeAndValidateAsync(savedFilePath,
+                                                                             request.File.Length,
+                                                                             request.Duration,
+                                                                             ct);
+            if (analysisResult.IsError)
+                return analysisResult.Switch<UploadedMedia>();
+
+            var processResult = await fileProcessor.ConvertToMp3Async(savedFilePath, ct);
+            if (processResult.IsError)
+                return processResult.Switch<UploadedMedia>();
+
+            localFilePath = processResult.Value;
+        }
+        finally
+        {
+            _ = await fileSaver.DeleteFileAsync(savedFilePath);
+        }
 
         try
         {

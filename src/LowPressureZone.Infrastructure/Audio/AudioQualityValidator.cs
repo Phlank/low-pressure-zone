@@ -1,7 +1,7 @@
 using FFMpegCore;
 using FluentValidation.Results;
 
-namespace LowPressureZone.Api.Services.Audio;
+namespace LowPressureZone.Infrastructure.Audio;
 
 public static class AudioQualityValidator
 {
