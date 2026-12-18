@@ -1,10 +1,8 @@
 using Microsoft.Extensions.Options;
 using System.Net;
 using LowPressureZone.TrackLookup.Lookup;
-using LowPressureZone.TrackLookup.Matching;
 using LowPressureZone.TrackLookup.Sources.Http;
 using LowPressureZone.TrackLookup.Sources.SoundCloud;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace LowPressureZone.TrackLookup.Tests;
 

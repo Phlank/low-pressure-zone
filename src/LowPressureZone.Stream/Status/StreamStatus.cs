@@ -1,4 +1,4 @@
-﻿namespace LowPressureZone.Api.Models.Stream;
+﻿namespace LowPressureZone.Stream.Status;
 
 public sealed class StreamStatus
 {

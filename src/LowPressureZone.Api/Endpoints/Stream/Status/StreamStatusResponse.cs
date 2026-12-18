@@ -1,4 +1,4 @@
-﻿using LowPressureZone.Api.Models.Stream;
+﻿using LowPressureZone.Stream.Status;
 
 namespace LowPressureZone.Api.Endpoints.Stream.Status;
 

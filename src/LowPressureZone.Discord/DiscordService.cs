@@ -9,7 +9,7 @@ namespace LowPressureZone.Discord;
 public class DiscordService(
     IOptions<DiscordConfiguration> config,
     DiscordSocketClient client,
-    TextCommandHandler commandHandler,
+    CommandHandler commandHandler,
     ILogger<DiscordService> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -19,8 +19,10 @@ public class DiscordService(
             logger.LogWarning("Discord bot token is not configured; discord service will not start.");
             return;
         }
+        
         client.Log += DiscordLogger.Create(logger);
-        await commandHandler.InstallCommandsAsync();
+        client.Ready += commandHandler.RegisterSlashCommandsAsync;
+        client.SlashCommandExecuted += commandHandler.HandleSlashCommandAsync;
         await client.LoginAsync(TokenType.Bot, config.Value.BotToken);
         await client.StartAsync();
 

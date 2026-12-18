@@ -1,4 +1,3 @@
-using Amazon.Runtime.Internal.Util;
 using Amazon.S3;
 using Amazon.S3.Model;
 using FastEndpoints;

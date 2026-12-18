@@ -3,49 +3,36 @@ using System.Text.Json;
 using FastEndpoints;
 using LowPressureZone.Adapter.AzuraCast.ApiSchema;
 using LowPressureZone.Adapter.AzuraCast.Clients;
-using LowPressureZone.Api.Models.Stream;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 
-namespace LowPressureZone.Api.Services.StreamStatus;
+namespace LowPressureZone.Stream.Status;
 
 [RegisterService<IStreamStatusService>(LifeTime.Singleton)]
 public sealed class AzuraCastStatusService(
     IAzuraCastClient client,
     ILogger<AzuraCastStatusService> logger)
-    : IStreamStatusService, IDisposable
+    : BackgroundService, IStreamStatusService
 {
     private readonly Lock _statusLock = new();
-    private readonly PeriodicTimer _timer = new(TimeSpan.FromSeconds(5));
 
-    public Models.Stream.StreamStatus? Status { get; private set; }
+    public StreamStatus? Status { get; private set; }
 
-    public void Dispose() => _timer.Dispose();
-
-    public async Task StartAsync(CancellationToken cancellationToken)
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        if (IsStarted) return;
-        IsStarted = true;
-        await RefreshStatusAsync();
-        _ = ContinuallyRefreshStatusAsync();
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(5));
+        while (await timer.WaitForNextTickAsync(cancellationToken: stoppingToken))
+        {
+            await RefreshStatusAsync(stoppingToken);
+        }
     }
 
-    public Task StopAsync(CancellationToken cancellationToken)
-    {
-        IsStarted = false;
-        return Task.CompletedTask;
-    }
-
-    public bool IsStarted { get; private set; }
-
-    private async Task ContinuallyRefreshStatusAsync()
-    {
-        while (await _timer.WaitForNextTickAsync() && IsStarted)
-            await RefreshStatusAsync();
-    }
-
-    [SuppressMessage("Performance", "CA1848:Use the LoggerMessage delegates",
+    [SuppressMessage("Performance",
+                     "CA1848:Use the LoggerMessage delegates",
                      Justification = "Not performance sensitive")]
-    private async Task RefreshStatusAsync()
+    private async Task RefreshStatusAsync(CancellationToken ct)
     {
+        ct.ThrowIfCancellationRequested();
         try
         {
             var result = await client.GetNowPlayingAsync();
@@ -68,7 +55,7 @@ public sealed class AzuraCastStatusService(
                 if (content.CurrentSong is not null && !content.Live.BroadcastStart.HasValue)
                     duration = TimeSpan.FromSeconds(content.CurrentSong.Duration);
 
-                Status = new Models.Stream.StreamStatus
+                Status = new StreamStatus
                 {
                     IsOnline = content.IsOnline,
                     IsLive = content.Live.IsLive,
@@ -80,7 +67,7 @@ public sealed class AzuraCastStatusService(
                     Duration = duration,
                     Mounts = content.Station
                                     .Mounts
-                                    .OrderBy(mount => mount.Name)
+                                    .OrderBy(mount => mount.Name, StringComparer.InvariantCultureIgnoreCase)
                                     .Select(mount => new Mount(mount.Name, mount.Url))
                 };
             }

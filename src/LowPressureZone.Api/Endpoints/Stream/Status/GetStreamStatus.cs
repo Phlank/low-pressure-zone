@@ -1,6 +1,6 @@
 ﻿using FastEndpoints;
 using FluentValidation.Results;
-using LowPressureZone.Api.Services.StreamStatus;
+using LowPressureZone.Stream.Status;
 
 namespace LowPressureZone.Api.Endpoints.Stream.Status;
 
@@ -16,7 +16,6 @@ public class GetStreamStatus(IStreamStatusService streamStatusService)
 
     public override async Task HandleAsync(CancellationToken ct)
     {
-        if (!streamStatusService.IsStarted) await streamStatusService.StartAsync(ct);
         var status = streamStatusService.Status;
         if (status is null)
         {

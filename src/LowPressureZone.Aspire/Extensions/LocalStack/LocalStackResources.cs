@@ -1,4 +1,3 @@
-using Aspire.Hosting.AWS;
 using Aspire.Hosting.AWS.CloudFormation;
 
 namespace LowPressureZone.Aspire.Extensions.LocalStack;

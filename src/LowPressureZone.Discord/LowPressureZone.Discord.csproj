@@ -14,6 +14,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\LowPressureZone.Core\LowPressureZone.Core.csproj" />
+      <ProjectReference Include="..\LowPressureZone.SongId\LowPressureZone.SongId.csproj" />
       <ProjectReference Include="..\LowPressureZone.TrackLookup\LowPressureZone.TrackLookup.csproj" />
     </ItemGroup>
 

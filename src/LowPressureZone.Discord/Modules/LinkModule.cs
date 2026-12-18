@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Discord;
 using Discord.Commands;
 using LowPressureZone.Core;

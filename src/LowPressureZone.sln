@@ -12,17 +12,17 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
 	ProjectSection(SolutionItems) = preProject
 		.editorconfig = .editorconfig
-		.gitignore = .gitignore
+		.gitignore = ..\.gitignore
 		Folder.DotSettings = Folder.DotSettings
-		LICENSE = LICENSE
+		LICENSE = ..\LICENSE
 		LowPressureZone.sln.DotSettings = LowPressureZone.sln.DotSettings
-		package.json = package.json
-		README.md = README.md
-		DEVELOPMENT.md = DEVELOPMENT.md
-		..\deploy.sh = ..\deploy.sh
-		..\global.json = ..\global.json
-		..\.github\workflows\ci.yml = ..\.github\workflows\ci.yml
-		..\.github\workflows\release.yml = ..\.github\workflows\release.yml
+		package.json = ..\package.json
+		README.md = ..\README.md
+		DEVELOPMENT.md = ..\DEVELOPMENT.md
+		deploy.sh = ..\deploy.sh
+		global.json = ..\global.json
+		.github\workflows\ci.yml = ..\.github\workflows\ci.yml
+		.github\workflows\release.yml = ..\.github\workflows\release.yml
 		nuget.config = nuget.config
 	EndProjectSection
 EndProject
@@ -63,6 +63,10 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LowPressureZone.TrackLookup", "LowPressureZone.TrackLookup\LowPressureZone.TrackLookup.csproj", "{DD6003EA-7E0B-4EC7-90AA-EA30DD51F921}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LowPressureZone.TrackLookup.Tests", "LowPressureZone.TrackLookup.Tests\LowPressureZone.TrackLookup.Tests.csproj", "{308EB94D-0757-4446-AD14-0A117FB0C93A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LowPressureZone.SongId", "LowPressureZone.SongId\LowPressureZone.SongId.csproj", "{AF4C93A7-C271-4E26-86A8-9C56AAD74BF1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LowPressureZone.Stream", "LowPressureZone.Stream\LowPressureZone.Stream.csproj", "{CE827F3D-94F7-4325-920C-4BBE92A93AE6}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -254,6 +258,30 @@ Global
 		{308EB94D-0757-4446-AD14-0A117FB0C93A}.Release|x64.Build.0 = Release|Any CPU
 		{308EB94D-0757-4446-AD14-0A117FB0C93A}.Release|x86.ActiveCfg = Release|Any CPU
 		{308EB94D-0757-4446-AD14-0A117FB0C93A}.Release|x86.Build.0 = Release|Any CPU
+		{AF4C93A7-C271-4E26-86A8-9C56AAD74BF1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AF4C93A7-C271-4E26-86A8-9C56AAD74BF1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AF4C93A7-C271-4E26-86A8-9C56AAD74BF1}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{AF4C93A7-C271-4E26-86A8-9C56AAD74BF1}.Debug|x64.Build.0 = Debug|Any CPU
+		{AF4C93A7-C271-4E26-86A8-9C56AAD74BF1}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{AF4C93A7-C271-4E26-86A8-9C56AAD74BF1}.Debug|x86.Build.0 = Debug|Any CPU
+		{AF4C93A7-C271-4E26-86A8-9C56AAD74BF1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AF4C93A7-C271-4E26-86A8-9C56AAD74BF1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AF4C93A7-C271-4E26-86A8-9C56AAD74BF1}.Release|x64.ActiveCfg = Release|Any CPU
+		{AF4C93A7-C271-4E26-86A8-9C56AAD74BF1}.Release|x64.Build.0 = Release|Any CPU
+		{AF4C93A7-C271-4E26-86A8-9C56AAD74BF1}.Release|x86.ActiveCfg = Release|Any CPU
+		{AF4C93A7-C271-4E26-86A8-9C56AAD74BF1}.Release|x86.Build.0 = Release|Any CPU
+		{CE827F3D-94F7-4325-920C-4BBE92A93AE6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CE827F3D-94F7-4325-920C-4BBE92A93AE6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CE827F3D-94F7-4325-920C-4BBE92A93AE6}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{CE827F3D-94F7-4325-920C-4BBE92A93AE6}.Debug|x64.Build.0 = Debug|Any CPU
+		{CE827F3D-94F7-4325-920C-4BBE92A93AE6}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{CE827F3D-94F7-4325-920C-4BBE92A93AE6}.Debug|x86.Build.0 = Debug|Any CPU
+		{CE827F3D-94F7-4325-920C-4BBE92A93AE6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CE827F3D-94F7-4325-920C-4BBE92A93AE6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CE827F3D-94F7-4325-920C-4BBE92A93AE6}.Release|x64.ActiveCfg = Release|Any CPU
+		{CE827F3D-94F7-4325-920C-4BBE92A93AE6}.Release|x64.Build.0 = Release|Any CPU
+		{CE827F3D-94F7-4325-920C-4BBE92A93AE6}.Release|x86.ActiveCfg = Release|Any CPU
+		{CE827F3D-94F7-4325-920C-4BBE92A93AE6}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -275,6 +303,8 @@ Global
 		{21AE2194-7D1B-4A30-AE60-2C687A8F5FFB} = {21C27C36-5628-47D2-A6B4-21A4748CEE6A}
 		{308EB94D-0757-4446-AD14-0A117FB0C93A} = {C566AF0C-9374-4FEC-8765-05FB5055534E}
 		{DD6003EA-7E0B-4EC7-90AA-EA30DD51F921} = {21C27C36-5628-47D2-A6B4-21A4748CEE6A}
+		{AF4C93A7-C271-4E26-86A8-9C56AAD74BF1} = {21C27C36-5628-47D2-A6B4-21A4748CEE6A}
+		{CE827F3D-94F7-4325-920C-4BBE92A93AE6} = {21C27C36-5628-47D2-A6B4-21A4748CEE6A}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {E01F24AA-56EC-4C41-A7A6-82A3D36C4C70}
