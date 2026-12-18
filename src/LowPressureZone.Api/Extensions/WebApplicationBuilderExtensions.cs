@@ -148,8 +148,7 @@ public static class WebApplicationBuilderExtensions
         builder.Services.RegisterServicesFromLowPressureZoneInfrastructure();
         builder.Services.RegisterServicesFromLowPressureZoneAdapterAzuraCast();
         builder.Services.RegisterServicesFromLowPressureZoneStream();
-        builder.Services.AddHostedService(provider =>
-            (AzuraCastStatusService)provider.GetRequiredService<IStreamStatusService>());
+        builder.Services.AddHostedService(provider => provider.GetRequiredService<IStreamStatusService>());
         builder.Services.AddSingleton(typeof(IAppResultFactory<>), typeof(AppResultFactory<>));
     }
 

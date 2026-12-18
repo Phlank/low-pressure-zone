@@ -1,6 +1,8 @@
-﻿namespace LowPressureZone.Stream.Status;
+﻿using Microsoft.Extensions.Hosting;
 
-public interface IStreamStatusService
+namespace LowPressureZone.Stream.Status;
+
+public interface IStreamStatusService : IHostedService
 {
     StreamStatus? Status { get; }
 }
