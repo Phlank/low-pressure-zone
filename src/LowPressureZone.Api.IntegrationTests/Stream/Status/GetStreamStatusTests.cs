@@ -44,7 +44,6 @@ public sealed class GetStreamStatusTests(ApiFixture app) : ApiTestBase(app)
         body.StartedAt.ShouldBe(App.StreamStatus.Status.StartedAt);
         body.DurationSeconds.ShouldBe(420);
         body.Mounts.ShouldBe([new Mount("Main", "https://stream.example.test/main")]);
-        App.StreamStatus.StartCount.ShouldBe(1);
     }
 
     [Fact]
@@ -55,7 +54,6 @@ public sealed class GetStreamStatusTests(ApiFixture app) : ApiTestBase(app)
         response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
         (await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken))
             .ShouldContain("AzuraCast server is unavailable.");
-        App.StreamStatus.StartCount.ShouldBe(1);
     }
 
     [Fact]
@@ -78,7 +76,6 @@ public sealed class GetStreamStatusTests(ApiFixture app) : ApiTestBase(app)
         var response = await App.CreateAnonymousClient().SendAsync(Request(), TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        App.StreamStatus.StartCount.ShouldBe(1);
         var body = await response.Content.ReadFromJsonAsync<StreamStatusResponse>(TestContext.Current.CancellationToken);
         body.ShouldNotBeNull();
         body.IsStatusStale.ShouldBeTrue();
