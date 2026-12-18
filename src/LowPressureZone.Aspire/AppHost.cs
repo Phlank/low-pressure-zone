@@ -1,10 +1,8 @@
 using Amazon;
-using Aspire.Hosting.LocalStack.Container;
 using LocalStack.Client.Options;
 using LowPressureZone.Aspire.Extensions;
 using LowPressureZone.Aspire.Extensions.LocalStack;
 using Microsoft.Extensions.Configuration;
-using Projects;
 
 #pragma warning disable ASPIRECERTIFICATES001
 

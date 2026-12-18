@@ -1,7 +1,7 @@
 using System.Net;
 using LowPressureZone.Api.Endpoints.Stream.Status;
 using LowPressureZone.Api.IntegrationTests.Infrastructure;
-using LowPressureZone.Api.Models.Stream;
+using LowPressureZone.Stream.Status;
 
 namespace LowPressureZone.Api.IntegrationTests.Stream.Status;
 

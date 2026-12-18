@@ -1,10 +1,11 @@
 using Discord;
 using Discord.Commands;
 using Discord.WebSocket;
-using LowPressureZone.TrackLookup;
+using LowPressureZone.Discord.Modules;
+using LowPressureZone.SongId.Configuration;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 
 namespace LowPressureZone.Discord.Extensions;
 
@@ -20,7 +21,13 @@ public static class DiscordWebApplicationBuilderExtensions
         builder.Services.AddSingleton<DiscordSocketClient>();
         builder.Services.AddSingleton(new CommandServiceConfig { DefaultRunMode = RunMode.Async });
         builder.Services.AddSingleton<CommandService>();
-        builder.Services.AddSingleton<TextCommandHandler>();
+        builder.Services.AddSingleton<CommandHandler>();
+
+        if (builder.Configuration.GetSection(AudDConfiguration.Name).Exists()
+            || builder.Configuration.GetSection(AcrCloudConfiguration.Name).Exists())
+        {
+            builder.Services.AddKeyedScoped<ISlashCommandModule, SongIdModule>(CommandHandler.IdCommandName);
+        }
         builder.Services.AddHostedService<DiscordService>();
     }
 }

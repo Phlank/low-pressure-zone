@@ -3,8 +3,6 @@ using Amazon.S3.Model;
 using LowPressureZone.Adapter.AzuraCast.ApiSchema;
 using LowPressureZone.Api.Endpoints.Broadcasts.Archive;
 using LowPressureZone.Api.IntegrationTests.Infrastructure;
-using LowPressureZone.Api.Services.AzuraCast;
-using LowPressureZone.Core;
 using static LowPressureZone.Api.IntegrationTests.Infrastructure.TestData;
 
 namespace LowPressureZone.Api.IntegrationTests.Broadcasts;

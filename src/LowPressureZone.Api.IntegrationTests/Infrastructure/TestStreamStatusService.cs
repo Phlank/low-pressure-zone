@@ -1,5 +1,4 @@
-using LowPressureZone.Api.Models.Stream;
-using LowPressureZone.Api.Services.StreamStatus;
+using LowPressureZone.Stream.Status;
 
 namespace LowPressureZone.Api.IntegrationTests.Infrastructure;
 

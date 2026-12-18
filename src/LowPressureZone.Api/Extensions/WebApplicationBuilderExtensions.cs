@@ -5,8 +5,6 @@ using Amazon;
 using Amazon.Extensions.NETCore.Setup;
 using Amazon.Runtime;
 using Amazon.S3;
-using Discord.Commands;
-using Discord.WebSocket;
 using FastEndpoints;
 using FastEndpoints.OpenApi;
 using JasperFx;
@@ -17,7 +15,6 @@ using LowPressureZone.Adapter.AzuraCast.Extensions;
 using LowPressureZone.Api.Auth;
 using LowPressureZone.Api.Services.AzuraCast;
 using LowPressureZone.Data;
-using LowPressureZone.Discord;
 using LowPressureZone.Discord.Extensions;
 using LowPressureZone.Identity;
 using LowPressureZone.TrackLookup;
@@ -30,6 +27,9 @@ using LowPressureZone.Infrastructure.Extensions;
 using LowPressureZone.Infrastructure.Factories;
 using LowPressureZone.Infrastructure.Messaging.Exceptions;
 using LowPressureZone.Scheduling.Application;
+using LowPressureZone.SongId;
+using LowPressureZone.Stream;
+using LowPressureZone.Stream.Status;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
@@ -99,6 +99,7 @@ public static class WebApplicationBuilderExtensions
         builder.AddAws();
         builder.AddDiscord();
         builder.AddTrackLookup();
+        builder.AddSongId();
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddFastEndpoints(options =>
         {
@@ -146,6 +147,9 @@ public static class WebApplicationBuilderExtensions
         builder.Services.RegisterServicesFromLowPressureZoneSchedulingApplication();
         builder.Services.RegisterServicesFromLowPressureZoneInfrastructure();
         builder.Services.RegisterServicesFromLowPressureZoneAdapterAzuraCast();
+        builder.Services.RegisterServicesFromLowPressureZoneStream();
+        builder.Services.AddHostedService(provider =>
+            (AzuraCastStatusService)provider.GetRequiredService<IStreamStatusService>());
         builder.Services.AddSingleton(typeof(IAppResultFactory<>), typeof(AppResultFactory<>));
     }
 

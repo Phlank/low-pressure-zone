@@ -57,3 +57,4 @@ package-lock.json
 /src/.idea/.idea.LowPressureZone/.idea/dataSources**
 obj**
 /src/.idea/.idea.LowPressureZone/.idea/workspace.xml
+/src/ListeningTest/
