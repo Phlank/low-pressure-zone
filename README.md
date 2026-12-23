@@ -66,6 +66,13 @@ endpoints used for disconnecting DJs from the radio and doing other management o
 FastEndpoints is used for building out API endpoints. Entity Framework Core is used for database interaction and
 migrations. Quarts.NET is used to manage scheduled and delayed tasks.
 
+### Deployment
+
+A new version is published and archived whenever a tag is pushed to the repository. This archive is downloaded from the
+server and the old version of the application is replaced with the new one. CD would be possible, but I don't love
+keeping deploy keys or other secrets items in the Github pipeline with how many supply chain attacks have happened
+lately in the Javascript world. This strategy minimizes risk on a site where two minutes of downtime is acceptable.
+
 ## Contributing
 
 The code is available to fork, and development setup information can be found in DEVELOPMENT.md. If you are interested
