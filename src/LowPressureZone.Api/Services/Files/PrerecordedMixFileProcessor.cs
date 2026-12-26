@@ -17,7 +17,7 @@ public sealed class PrerecordedMixFileProcessor(
     MediaAnalyzer mediaAnalyzer,
     Mp3Processor mp3Processor)
 {
-    private const int PrerecordedDurationMinutesTolerance = 2;
+    private const int PrerecordedDurationMinutesTolerance = 5;
 
     public async Task<DomainResult<string>> ProcessPrerecordedMixFileToMp3Async(
         HourlySlotRequest request,
@@ -28,7 +28,7 @@ public sealed class PrerecordedMixFileProcessor(
         if (saveResult.IsError)
             return DomainResult.Err<string>([new RuleError(saveResult.Error)]);
 
-        var analysisResult = await mediaAnalyzer.AnalyzeAsync(saveResult.Value, ct);
+        var analysisResult = await mediaAnalyzer.AnalyzeAsync(saveResult.Value, CancellationToken.None);
         if (analysisResult.IsError)
         {
             _ = await fileSaver.DeleteFileAsync(saveResult.Value);
@@ -67,7 +67,7 @@ public sealed class PrerecordedMixFileProcessor(
             || TimeSpan.FromMinutes(timeslotDuration.TotalMinutes + PrerecordedDurationMinutesTolerance) <
             analysis.Duration)
             failures.Add(new ValidationFailure(nameof(request.File),
-                                               "Media file duration does not match the specified timeslot duration. Ensure it is +/- 2 minutes from the timeslot duration."));
+                                               "Media file duration does not match the specified timeslot duration. Ensure it is +/- 5 minutes from the timeslot duration."));
 
         failures.AddRange(AudioQualityValidator.ValidateAudioQuality(analysis,
                                                                      request.File.Length,
