@@ -119,7 +119,7 @@
               Lossless files must be at least 16-bit, 44.1kHz. Lossy files must have a bitrate of at
               least 256kbps.
             </li>
-            <li>Duration must match the timeslot ± 2 minutes.</li>
+            <li>Duration must match the timeslot ± 5 minutes.</li>
           </ul>
         </div>
         <div
