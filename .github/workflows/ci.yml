@@ -26,6 +26,9 @@ jobs:
         uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+      - name: Analyze CodeQL
+        uses: github/codeql-action/analyze@v4
 
   build-client:
     name: Build Client
@@ -65,8 +68,8 @@ jobs:
       - name: Restore dependencies
         run: dotnet restore LowPressureZone.sln
         working-directory: ./src
-      - name: Build
-        run: dotnet build LowPressureZone.sln --no-restore -c Release
+      - name: Build with security analysis
+        run: dotnet build LowPressureZone.sln --no-restore -c Release -p:AnalysisModeSecurity=All
         working-directory: ./src
         
   test-server:
