@@ -1,7 +1,5 @@
 using Amazon;
-using LocalStack.Client.Options;
 using LowPressureZone.Aspire.Extensions;
-using LowPressureZone.Aspire.Extensions.LocalStack;
 using Microsoft.Extensions.Configuration;
 
 #pragma warning disable ASPIRECERTIFICATES001
@@ -21,8 +19,37 @@ var pgAdmin = postgres.WithPgAdmin(cfg =>
                                    },
                                    containerName: "lpz-pgAdmin");
 
-var localStackPort = builder.Configuration.GetValue<int>("AppHost:Ports:LocalStack")!;
-var localStack = builder.AddLpzLocalStack();
+var awsConfig = builder.AddAWSSDKConfig()
+                       .WithProfile("default")
+                       .WithRegion(RegionEndpoint.USEast1);
+
+var ministackPort = builder.Configuration.GetValue<int>("AppHost:Ports:Ministack")!;
+var ministack = builder.AddMinistack(awsConfig, configureContainerOptions: options =>
+                       {
+                           options.Port = ministackPort;
+                           options.Lifetime = ContainerLifetime.Persistent;
+                       });
+
+var awsResources = builder.AddAWSCloudFormationTemplate("aws-resources", "ministackCloudFormation.json")
+                          .WithReference(awsConfig)
+                          .WaitFor(ministack);
+
+var s3Seed = builder.AddExecutable("ministack-s3-seed",
+                                   "aws",
+                                   builder.AppHostDirectory,
+                                   "--endpoint-url",
+                                   $"http://localhost:{ministackPort}",
+                                   "--region",
+                                   "us-east-1",
+                                   "s3",
+                                   "sync",
+                                   "../../tools/aws/s3",
+                                   "s3://lpz-archive",
+                                   "--no-progress")
+                    .WithEnvironment("AWS_ACCESS_KEY_ID", "000000000000")
+                    .WithEnvironment("AWS_SECRET_ACCESS_KEY", "000000000000")
+                    .WithEnvironment("AWS_EC2_METADATA_DISABLED", "true")
+                    .WaitFor(awsResources);
 
 var azuracast = builder.AddContainer("azuracast", "ghcr.io/azuracast/azuracast", "0.24.1")
                        .WithBindMount($"{bindMountDirectory}/azuracast/stations",
@@ -47,7 +74,7 @@ var azuracast = builder.AddContainer("azuracast", "ghcr.io/azuracast/azuracast",
                            environment.EnvironmentVariables.Add("MARIADB_AUTO_UPGRADE", "1");
                            environment.EnvironmentVariables.Add("MARIADB_RANDOM_ROOT_PASSWORD", "1");
                        })
-                       .WithReference(localStack.LocalStack);
+                       .WithReference(ministack);
 
 var icecast = builder.AddContainer("icecast", "deepcomp/icecast2", "2.4.4")
                      .WithBindMount($"{bindMountDirectory}/icecast2/icecast.xml",
@@ -62,32 +89,18 @@ var mailpit = builder.AddMailPit("mailpit",
                                  builder.Configuration.GetValue<int>("AppHost:Ports:MailPitHttp")!,
                                  builder.Configuration.GetValue<int>("AppHost:Ports:MailPitSmtp")!);
 
-var awsConfig = builder.AddAWSSDKConfig()
-                       .WithProfile("default")
-                       .WithRegion(RegionEndpoint.USEast1);
-
-var localStackOptions = new LocalStackOptions(useLocalStack: true,
-                                              sessionOptions: new SessionOptions(),
-                                              configOptions: new ConfigOptions(localStackHost: "localhost",
-                                                                               useSsl: false,
-                                                                               useLegacyPorts: false,
-                                                                               edgePort: builder.Configuration
-                                                                                                .GetValue<
-                                                                                                    int>("AppHost:Ports:LocalStack")
-                                                                                                !));
-
 var api = builder.AddDotnetProject("lpz-api", "../LowPressureZone.Api/LowPressureZone.Api.csproj")
                  .AddConfigurationToEnvironment(builder.Configuration.GetSection("LowPressureZone"))
                  .WaitFor(azuracast)
                  .WaitFor(mailpit)
                  .WaitForStart(domainDatabase)
                  .WaitForStart(identityDatabase)
-                 .WaitForStart(localStack.LocalStack)
-                 .WaitForCompletion(localStack.S3Seed)
+                 .WaitForStart(ministack)
+                 .WaitForCompletion(s3Seed)
                  .WithReference(mailpit)
                  .WithReference(domainDatabase, "Data")
                  .WithReference(identityDatabase, "Identity")
-                 .WithEnvironment("AWSCONFIGURATION__ENDPOINT", localStack.Endpoint);
+                 .WithEnvironment("AWSCONFIGURATION__ENDPOINT", "http://localhost:" + ministackPort);
 
 var clientPort = builder.Configuration.GetValue<int>("AppHost:Ports:Client")!;
 var client = builder.AddViteApp("lpz-client", "../low-pressure-zone-client")
