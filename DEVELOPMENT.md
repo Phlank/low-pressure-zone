@@ -31,9 +31,7 @@ Development for Low Pressure Zone requires the following to be installed on your
            AppHost from within JetBrains Rider, as the AppHost doesn't use the typical terminal environment for
            executing commands.
     2. Ensure you have executed `corepack enable` to enable `yarn`, the package manager for the client project.
-5. A free-tier [Localstack](https://www.localstack.cloud) account.
-   1. This is used to simulate the AWS S3 environment locally.
-   2. Set up an instance on port 8660. <br/> <img width="273" height="138" alt="image" src="https://github.com/user-attachments/assets/62440842-ed61-496b-9550-23899c5c7869" />
+5. [Ministack](https://ministack.org/) is used to simulate the AWS S3 environment locally.
 7. [JetBrains Rider](https://www.jetbrains.com/rider/) for the IDE.
     1. Free for open-source use.
     2. Cross-platform, formatting and cleanup profiles will be applied uniformly between development environments.
@@ -56,8 +54,6 @@ The development runtime requires some initial setup. This is automated via an `n
 1. In the top-level of the repository, run `npm run initialize-development`.
 2. When prompted, provide information for an admin user's information. When logging in, you will need to reset your
    user's password before being able to successfully log in.
-3. When prompted, enter your Localstack token.
-
 This does two things:
 
 1. Copies the template container mounts from the `tools/mounts/init` directory into the `tools/mounts` directory. This
@@ -68,6 +64,8 @@ This does two things:
 
 # Running the application
 
+### In IDE
+
 1. Open JetBrains Rider.
 2. Using the menu at the top left, do **File** > **Open** > **Open** and navigate to the repository location.
 3. Select the `LowPressureZone.sln` file and then select **OK**.
@@ -76,6 +74,11 @@ This does two things:
     1. Expand the **LowPressureZone** menu item, then expand the **0. Development Runtime** solution folder.
     2. Right click the **LowPressureZone.Aspire** item and select **Run 'LowPressureZone.Aspire'** in the context menu
        that appears.
+
+### CLI
+
+1. Navigate to the `src/LowPressureZone.Aspire` directory.
+2. Run `dotnet run` to start the application.
 
 ## Common permissions issue with mounts
 

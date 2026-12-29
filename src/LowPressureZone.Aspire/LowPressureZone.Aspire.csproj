@@ -16,7 +16,7 @@
         <PackageReference Include="Aspire.Hosting.JavaScript" Version="17.0.2" />
         <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="17.0.2" />
         <PackageReference Include="CommunityToolkit.Aspire.Hosting.MailPit" Version="17.0.0" />
-        <PackageReference Include="LocalStack.Aspire.Hosting" Version="13.6.0" />
+        <PackageReference Include="McDoit.Aspire.Hosting.Ministack" Version="0.1.1" />
         <PackageReference Include="MessagePack" Version="3.1.13" />
     </ItemGroup>
 
