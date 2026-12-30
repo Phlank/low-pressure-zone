@@ -1,8 +1,8 @@
 ﻿using FastEndpoints;
 using LowPressureZone.Api.Commands.Broadcasts.SyncBroadcasts;
-using LowPressureZone.Identity.Constants;
-using LowPressureZone.Identity.Entities;
+using LowPressureZone.Identity.Domain;
 using Microsoft.AspNetCore.Identity;
+using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 
 namespace LowPressureZone.Api.Endpoints.Broadcasts;
 

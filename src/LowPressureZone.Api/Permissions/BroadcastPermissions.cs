@@ -1,7 +1,7 @@
 ﻿using System.Security.Claims;
 using FastEndpoints;
 using LowPressureZone.Api.Extensions;
-using LowPressureZone.Identity.Constants;
+using LowPressureZone.Identity.Domain;
 using LowPressureZone.Scheduling.Domain.BroadcastAggregate;
 
 namespace LowPressureZone.Api.Permissions;

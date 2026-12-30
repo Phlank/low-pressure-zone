@@ -1,8 +1,10 @@
-﻿using LowPressureZone.Identity.Entities;
+﻿using LowPressureZone.Identity.Domain.AppRoleAggregate;
+using LowPressureZone.Identity.Domain.InvitationAggregate;
 using LowPressureZone.Identity.Extensions;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 
 namespace LowPressureZone.Identity;
 

@@ -28,7 +28,7 @@ partial class DataContextModelSnapshot : ModelSnapshot
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-        modelBuilder.Entity("LowPressureZone.Domain.NewsAggregate.News", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.NewsAggregate.News", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -52,7 +52,7 @@ partial class DataContextModelSnapshot : ModelSnapshot
                 b.ToTable("News");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.Settings.Setting", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.Settings.Setting", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()

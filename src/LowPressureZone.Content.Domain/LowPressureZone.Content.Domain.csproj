@@ -9,6 +9,7 @@
         <OutputType>Library</OutputType>
         <Feature>runtime-async=on</Feature>
         <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <RootNamespace>LowPressureZone.Domain</RootNamespace>
     </PropertyGroup>
 
     <ItemGroup>

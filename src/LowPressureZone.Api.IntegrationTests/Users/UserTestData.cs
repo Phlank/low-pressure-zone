@@ -2,9 +2,12 @@ global using Microsoft.Extensions.DependencyInjection;
 
 using LowPressureZone.Api.IntegrationTests.Infrastructure;
 using LowPressureZone.Identity;
-using LowPressureZone.Identity.Entities;
+using LowPressureZone.Identity.Domain;
+using LowPressureZone.Identity.Domain.InvitationAggregate;
 using LowPressureZone.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 
 namespace LowPressureZone.Api.IntegrationTests.Users;
 
@@ -34,29 +37,37 @@ internal static class UserTestData
 
     public static async Task<AppUser> CreateInvitedUserAsync(ApiFixture app, string email)
     {
-        var user = new AppUser
-        {
-            Id = Guid.NewGuid(),
-            UserName = Guid.NewGuid().ToString(),
-            Email = email,
-            EmailConfirmed = false,
-            DisplayName = email,
-            LockoutEnabled = true,
-            LockoutEnd = DateTimeOffset.MaxValue
-        };
+        var user = AppUser.Create(Guid.NewGuid(), Guid.NewGuid().ToString(), email, email).Value;
+        user.EmailConfirmed = false;
+        user.LockoutEnabled = true;
+        user.LockoutEnd = DateTimeOffset.MaxValue;
 
         await using var scope = app.Services.CreateAsyncScope();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
         (await userManager.CreateAsync(user)).Succeeded.ShouldBeTrue();
 
         var identityContext = scope.ServiceProvider.GetRequiredService<IdentityContext>();
-        identityContext.Invitations.Add(new Invitation<Guid, AppUser>
-        {
-            UserId = user.Id,
-            InvitationDate = DateTime.UtcNow
-        });
+        identityContext.Invitations.Add(Invitation<Guid, AppUser>.Create(user.Id, DateTime.UtcNow));
         await identityContext.SaveChangesAsync();
         return user;
+    }
+
+    public static async Task<Guid> CloseInvitationAsync(ApiFixture app, Guid userId, bool cancelled)
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        var identity = scope.ServiceProvider.GetRequiredService<IdentityContext>();
+        var invitation = await identity.Invitations.SingleAsync(i => i.UserId == userId);
+        if (cancelled)
+        {
+            identity.Entry(invitation).Property(i => i.IsCancelled).CurrentValue = true;
+            identity.Entry(invitation).Property(i => i.CancellationDate).CurrentValue = DateTime.UtcNow;
+        }
+        else
+        {
+            invitation.MarkRegistered(DateTime.UtcNow).IsSuccess.ShouldBeTrue();
+        }
+        await identity.SaveChangesAsync();
+        return invitation.Id;
     }
 
     public static async Task<string> CreateResetContextAsync(ApiFixture app, Guid userId)

@@ -3,11 +3,11 @@ using FluentEmail.Core;
 using LowPressureZone.Api.Extensions;
 using LowPressureZone.Data;
 using LowPressureZone.Identity;
-using LowPressureZone.Identity.Constants;
-using LowPressureZone.Identity.Entities;
+using LowPressureZone.Identity.Domain;
 using LowPressureZone.Infrastructure.Emails;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 
 namespace LowPressureZone.Api.Endpoints.Users.Invites;
 
@@ -38,17 +38,11 @@ public class PostInvite(
         var normalizedEmail = request.Email.ToUpperInvariant().Normalize();
         var username = Guid.NewGuid().ToString();
         var normalizedUsername = username.ToUpperInvariant().Normalize();
-        var user = new AppUser
-        {
-            Id = invitation.UserId,
-            Email = request.Email,
-            NormalizedEmail = normalizedEmail,
-            DisplayName = username,
-            UserName = username,
-            NormalizedUserName = normalizedUsername,
-            LockoutEnabled = false,
-            LockoutEnd = DateTimeOffset.MaxValue.ToUniversalTime()
-        };
+        var user = AppUser.Create(invitation.UserId, username, request.Email, username).Value;
+        user.NormalizedEmail = normalizedEmail;
+        user.NormalizedUserName = normalizedUsername;
+        user.LockoutEnabled = false;
+        user.LockoutEnd = DateTimeOffset.MaxValue.ToUniversalTime();
         var createResult = await userManager.CreateAsync(user);
         createResult.Errors.ForEach(e => AddError(e.Code + " " + e.Description));
         ThrowIfAnyErrors();

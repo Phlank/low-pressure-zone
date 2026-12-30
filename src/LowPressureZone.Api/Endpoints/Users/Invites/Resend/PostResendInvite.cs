@@ -1,10 +1,10 @@
 ﻿using FastEndpoints;
 using LowPressureZone.Api.Extensions;
 using LowPressureZone.Identity;
-using LowPressureZone.Identity.Constants;
-using LowPressureZone.Identity.Entities;
+using LowPressureZone.Identity.Domain;
 using LowPressureZone.Infrastructure.Emails;
 using Microsoft.AspNetCore.Identity;
+using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 
 namespace LowPressureZone.Api.Endpoints.Users.Invites.Resend;
 
@@ -36,8 +36,13 @@ public class PostResendInvite(
             return;
         }
 
+        var resendResult = invite.RecordResent(DateTime.UtcNow);
+        if (resendResult.IsError)
+        {
+            await Send.NotFoundAsync(ct);
+            return;
+        }
         await userManager.SendWelcomeEmail(user, emailService);
-        invite.LastSentDate = DateTime.UtcNow;
         await identityContext.SaveChangesAsync(ct);
         await Send.NoContentAsync(ct);
     }

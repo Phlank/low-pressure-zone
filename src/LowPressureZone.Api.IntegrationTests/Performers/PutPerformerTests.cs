@@ -1,7 +1,8 @@
 using System.Net;
 using LowPressureZone.Api.Endpoints.Performers;
 using LowPressureZone.Api.IntegrationTests.Infrastructure;
-using LowPressureZone.Identity.Entities;
+using LowPressureZone.Identity.Domain;
+using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 
 namespace LowPressureZone.Api.IntegrationTests.Performers;
 

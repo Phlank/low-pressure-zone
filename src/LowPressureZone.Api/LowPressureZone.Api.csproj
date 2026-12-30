@@ -13,9 +13,9 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="AWSSDK.Core" Version="4.1.100.3" />
+        <PackageReference Include="AWSSDK.Core" Version="4.1.100.4" />
         <PackageReference Include="AWSSDK.Extensions.NETCore.Setup" Version="4.1.100.1" />
-        <PackageReference Include="AWSSDK.S3" Version="4.1.100.2" />
+        <PackageReference Include="AWSSDK.S3" Version="4.1.100.3" />
         <PackageReference Include="Discord.Net" Version="3.20.2" />
         <PackageReference Include="FastEndpoints" Version="9.0.0" />
         <PackageReference Include="FastEndpoints.Generator" Version="9.0.0">
@@ -28,7 +28,6 @@
         <PackageReference Include="jcamp.FluentEmail.Mailgun" Version="5.0.0" />
         <PackageReference Include="jcamp.FluentEmail.Smtp" Version="5.0.0" />
         <PackageReference Include="Microsoft.AspNetCore.DataProtection.EntityFrameworkCore" Version="11.0.1" />
-        <PackageReference Include="Microsoft.CodeAnalysis" Version="5.9.0" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -41,17 +40,17 @@
         <PackageReference Include="Quartz.Extensions.Hosting" Version="4.7.3" />
         <PackageReference Include="Scalar.AspNetCore" Version="3.6.0" />
         <PackageReference Include="Shouldly" Version="4.3.0" />
-        <PackageReference Include="WolverineFx" Version="7.4.3" />
-        <PackageReference Include="WolverineFx.EntityFrameworkCore" Version="7.4.3" />
-        <PackageReference Include="WolverineFx.Postgresql" Version="7.4.3" />
-        <PackageReference Include="WolverineFx.RuntimeCompilation" Version="7.4.3" />
+        <PackageReference Include="WolverineFx" Version="7.4.4" />
+        <PackageReference Include="WolverineFx.EntityFrameworkCore" Version="7.4.4" />
+        <PackageReference Include="WolverineFx.Postgresql" Version="7.4.4" />
+        <PackageReference Include="WolverineFx.RuntimeCompilation" Version="7.4.4" />
     </ItemGroup>
 
     <ItemGroup>
         <ProjectReference Include="..\LowPressureZone.Core\LowPressureZone.Core.csproj" />
         <ProjectReference Include="..\LowPressureZone.Data\LowPressureZone.Data.csproj" />
         <ProjectReference Include="..\LowPressureZone.Discord\LowPressureZone.Discord.csproj" />
-        <ProjectReference Include="..\LowPressureZone.Domain\LowPressureZone.Domain.csproj" />
+        <ProjectReference Include="..\LowPressureZone.Content.Domain\LowPressureZone.Content.Domain.csproj" />
         <ProjectReference Include="..\LowPressureZone.Identity.Application\LowPressureZone.Identity.Application.csproj" />
         <ProjectReference Include="..\LowPressureZone.Scheduling.Application\LowPressureZone.Scheduling.Application.csproj" />
         <ProjectReference Include="..\LowPressureZone.Identity\LowPressureZone.Identity.csproj" />

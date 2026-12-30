@@ -1,7 +1,7 @@
 using FastEndpoints;
 using LowPressureZone.Api.Extensions;
 using LowPressureZone.Data;
-using LowPressureZone.Identity.Constants;
+using LowPressureZone.Identity.Domain;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 

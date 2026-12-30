@@ -1,9 +1,10 @@
 ﻿using FastEndpoints;
 using LowPressureZone.Api.Constants;
 using LowPressureZone.Api.Extensions;
-using LowPressureZone.Identity.Entities;
+using LowPressureZone.Identity.Domain;
 using LowPressureZone.Infrastructure.Emails;
 using Microsoft.AspNetCore.Identity;
+using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 
 namespace LowPressureZone.Api.Endpoints.Users.Login;
 

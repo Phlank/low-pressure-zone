@@ -26,7 +26,7 @@ namespace LowPressureZone.Domain.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("LowPressureZone.Domain.Entities.Community", b =>
+            modelBuilder.Entity("LowPressureZone.Content.Domain.Entities.Community", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -59,7 +59,7 @@ namespace LowPressureZone.Domain.Migrations
                     b.ToTable("Communities");
                 });
 
-            modelBuilder.Entity("LowPressureZone.Domain.Entities.CommunityRelationship", b =>
+            modelBuilder.Entity("LowPressureZone.Content.Domain.Entities.CommunityRelationship", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -91,7 +91,7 @@ namespace LowPressureZone.Domain.Migrations
                     b.ToTable("CommunityRelationships");
                 });
 
-            modelBuilder.Entity("LowPressureZone.Domain.Entities.Performer", b =>
+            modelBuilder.Entity("LowPressureZone.Content.Domain.Entities.Performer", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -124,7 +124,7 @@ namespace LowPressureZone.Domain.Migrations
                     b.ToTable("Performers");
                 });
 
-            modelBuilder.Entity("LowPressureZone.Domain.Entities.Schedule", b =>
+            modelBuilder.Entity("LowPressureZone.Content.Domain.Entities.Schedule", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -162,7 +162,7 @@ namespace LowPressureZone.Domain.Migrations
                     b.ToTable("Schedules");
                 });
 
-            modelBuilder.Entity("LowPressureZone.Domain.Entities.Settings.Setting", b =>
+            modelBuilder.Entity("LowPressureZone.Content.Domain.Entities.Settings.Setting", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -189,7 +189,7 @@ namespace LowPressureZone.Domain.Migrations
                     b.ToTable("Settings");
                 });
 
-            modelBuilder.Entity("LowPressureZone.Domain.Entities.Timeslot", b =>
+            modelBuilder.Entity("LowPressureZone.Content.Domain.Entities.Timeslot", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -244,9 +244,9 @@ namespace LowPressureZone.Domain.Migrations
                     b.ToTable("Timeslots");
                 });
 
-            modelBuilder.Entity("LowPressureZone.Domain.Entities.CommunityRelationship", b =>
+            modelBuilder.Entity("LowPressureZone.Content.Domain.Entities.CommunityRelationship", b =>
                 {
-                    b.HasOne("LowPressureZone.Domain.Entities.Community", "Community")
+                    b.HasOne("LowPressureZone.Content.Domain.Entities.Community", "Community")
                         .WithMany("Relationships")
                         .HasForeignKey("CommunityId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -255,9 +255,9 @@ namespace LowPressureZone.Domain.Migrations
                     b.Navigation("Community");
                 });
 
-            modelBuilder.Entity("LowPressureZone.Domain.Entities.Schedule", b =>
+            modelBuilder.Entity("LowPressureZone.Content.Domain.Entities.Schedule", b =>
                 {
-                    b.HasOne("LowPressureZone.Domain.Entities.Community", "Community")
+                    b.HasOne("LowPressureZone.Content.Domain.Entities.Community", "Community")
                         .WithMany("Schedules")
                         .HasForeignKey("CommunityId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -266,15 +266,15 @@ namespace LowPressureZone.Domain.Migrations
                     b.Navigation("Community");
                 });
 
-            modelBuilder.Entity("LowPressureZone.Domain.Entities.Timeslot", b =>
+            modelBuilder.Entity("LowPressureZone.Content.Domain.Entities.Timeslot", b =>
                 {
-                    b.HasOne("LowPressureZone.Domain.Entities.Performer", "Performer")
+                    b.HasOne("LowPressureZone.Content.Domain.Entities.Performer", "Performer")
                         .WithMany("Timeslots")
                         .HasForeignKey("PerformerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("LowPressureZone.Domain.Entities.Schedule", "Schedule")
+                    b.HasOne("LowPressureZone.Content.Domain.Entities.Schedule", "Schedule")
                         .WithMany("Timeslots")
                         .HasForeignKey("ScheduleId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -285,19 +285,19 @@ namespace LowPressureZone.Domain.Migrations
                     b.Navigation("Schedule");
                 });
 
-            modelBuilder.Entity("LowPressureZone.Domain.Entities.Community", b =>
+            modelBuilder.Entity("LowPressureZone.Content.Domain.Entities.Community", b =>
                 {
                     b.Navigation("Relationships");
 
                     b.Navigation("Schedules");
                 });
 
-            modelBuilder.Entity("LowPressureZone.Domain.Entities.Performer", b =>
+            modelBuilder.Entity("LowPressureZone.Content.Domain.Entities.Performer", b =>
                 {
                     b.Navigation("Timeslots");
                 });
 
-            modelBuilder.Entity("LowPressureZone.Domain.Entities.Schedule", b =>
+            modelBuilder.Entity("LowPressureZone.Content.Domain.Entities.Schedule", b =>
                 {
                     b.Navigation("Timeslots");
                 });

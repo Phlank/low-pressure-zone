@@ -3,7 +3,7 @@ using FastEndpoints;
 using LowPressureZone.Api.Permissions;
 using LowPressureZone.Data;
 using LowPressureZone.Identity;
-using LowPressureZone.Identity.Constants;
+using LowPressureZone.Identity.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace LowPressureZone.Api.Endpoints.Users;

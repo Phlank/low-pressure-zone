@@ -2,10 +2,11 @@
 using LowPressureZone.Adapter.AzuraCast.Clients;
 using LowPressureZone.Api.Extensions;
 using LowPressureZone.Core;
-using LowPressureZone.Identity.Entities;
+using LowPressureZone.Identity.Domain;
 using LowPressureZone.Infrastructure.Configuration.Streaming;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
+using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 using Results = LowPressureZone.Core.Results;
 
 namespace LowPressureZone.Api.Services.StreamConnectionInfo;

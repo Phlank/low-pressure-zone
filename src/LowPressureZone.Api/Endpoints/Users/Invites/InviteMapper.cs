@@ -1,6 +1,8 @@
 ﻿using FastEndpoints;
-using LowPressureZone.Identity.Entities;
+using LowPressureZone.Identity.Domain;
+using LowPressureZone.Identity.Domain.InvitationAggregate;
 using Shouldly;
+using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 
 namespace LowPressureZone.Api.Endpoints.Users.Invites;
 
@@ -8,12 +10,7 @@ namespace LowPressureZone.Api.Endpoints.Users.Invites;
 public sealed class InviteMapper : IRequestMapper, IResponseMapper
 {
     public Invitation<Guid, AppUser> ToEntity(InviteRequest request)
-        => new()
-        {
-            UserId = Guid.NewGuid(),
-            InvitationDate = DateTime.UtcNow,
-            LastSentDate = DateTime.UtcNow
-        };
+        => Invitation<Guid, AppUser>.Create(Guid.NewGuid(), DateTime.UtcNow);
 
     public InviteResponse FromEntity(Invitation<Guid, AppUser> invitation, IEnumerable<Guid> communityIds)
     {

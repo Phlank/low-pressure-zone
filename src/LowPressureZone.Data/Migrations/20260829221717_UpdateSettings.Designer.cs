@@ -26,7 +26,7 @@ partial class _20260829221717_UpdateSettings
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-        modelBuilder.Entity("LowPressureZone.Domain.CommunityAggregate.Community", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.CommunityAggregate.Community", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -50,7 +50,7 @@ partial class _20260829221717_UpdateSettings
                 b.ToTable("Communities");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.CommunityAggregate.RelationshipEntity.Relationship", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.CommunityAggregate.RelationshipEntity.Relationship", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -75,7 +75,7 @@ partial class _20260829221717_UpdateSettings
                 b.ToTable("Relationships");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.Entities.Broadcast", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.Entities.Broadcast", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -98,7 +98,7 @@ partial class _20260829221717_UpdateSettings
                 b.ToTable("Broadcasts");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.NewsAggregate.News", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.NewsAggregate.News", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -122,7 +122,7 @@ partial class _20260829221717_UpdateSettings
                 b.ToTable("News");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.PerformerAggregate.Performer", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.PerformerAggregate.Performer", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -148,7 +148,7 @@ partial class _20260829221717_UpdateSettings
                 b.ToTable("Performers");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.ScheduleAggregate.ClashSlotEntity.ClashSlot", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.ScheduleAggregate.ClashSlotEntity.ClashSlot", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -167,7 +167,7 @@ partial class _20260829221717_UpdateSettings
                 b.Property<Guid>("ScheduleId")
                     .HasColumnType("uuid");
 
-                b.ComplexProperty(typeof(Dictionary<string, object>), "TimeRange", "LowPressureZone.Domain.ScheduleAggregate.ClashSlotEntity.ClashSlot.TimeRange#ClashTimeRange", b1 =>
+                b.ComplexProperty(typeof(Dictionary<string, object>), "TimeRange", "LowPressureZone.Content.Domain.ScheduleAggregate.ClashSlotEntity.ClashSlot.TimeRange#ClashTimeRange", b1 =>
                     {
                         b1.IsRequired();
 
@@ -195,7 +195,7 @@ partial class _20260829221717_UpdateSettings
                 b.ToTable("ClashSlots");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.ScheduleAggregate.HourlySlotEntity.HourlySlot", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.ScheduleAggregate.HourlySlotEntity.HourlySlot", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -211,7 +211,7 @@ partial class _20260829221717_UpdateSettings
                     .HasMaxLength(128)
                     .HasColumnType("character varying(128)");
 
-                b.ComplexProperty(typeof(Dictionary<string, object>), "Prerecord", "LowPressureZone.Domain.ScheduleAggregate.HourlySlotEntity.HourlySlot.Prerecord#PrerecordedMix", b1 =>
+                b.ComplexProperty(typeof(Dictionary<string, object>), "Prerecord", "LowPressureZone.Content.Domain.ScheduleAggregate.HourlySlotEntity.HourlySlot.Prerecord#PrerecordedMix", b1 =>
                     {
                         b1.IsRequired();
 
@@ -226,7 +226,7 @@ partial class _20260829221717_UpdateSettings
                             .HasColumnType("character varying(2048)");
                     });
 
-                b.ComplexProperty(typeof(Dictionary<string, object>), "TimeRange", "LowPressureZone.Domain.ScheduleAggregate.HourlySlotEntity.HourlySlot.TimeRange#HourlySlotTimeRange", b1 =>
+                b.ComplexProperty(typeof(Dictionary<string, object>), "TimeRange", "LowPressureZone.Content.Domain.ScheduleAggregate.HourlySlotEntity.HourlySlot.TimeRange#HourlySlotTimeRange", b1 =>
                     {
                         b1.IsRequired();
 
@@ -252,7 +252,7 @@ partial class _20260829221717_UpdateSettings
                 b.ToTable("HourlySlots");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.ScheduleAggregate.Schedule", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.ScheduleAggregate.Schedule", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -274,7 +274,7 @@ partial class _20260829221717_UpdateSettings
                     .HasMaxLength(256)
                     .HasColumnType("character varying(256)");
 
-                b.ComplexProperty(typeof(Dictionary<string, object>), "AllowedSlotTypes", "LowPressureZone.Domain.ScheduleAggregate.Schedule.AllowedSlotTypes#AllowedScheduleSlotTypes", b1 =>
+                b.ComplexProperty(typeof(Dictionary<string, object>), "AllowedSlotTypes", "LowPressureZone.Content.Domain.ScheduleAggregate.Schedule.AllowedSlotTypes#AllowedScheduleSlotTypes", b1 =>
                     {
                         b1.IsRequired();
 
@@ -285,7 +285,7 @@ partial class _20260829221717_UpdateSettings
                             .HasColumnType("boolean");
                     });
 
-                b.ComplexProperty(typeof(Dictionary<string, object>), "TimeRange", "LowPressureZone.Domain.ScheduleAggregate.Schedule.TimeRange#ScheduleTimeRange", b1 =>
+                b.ComplexProperty(typeof(Dictionary<string, object>), "TimeRange", "LowPressureZone.Content.Domain.ScheduleAggregate.Schedule.TimeRange#ScheduleTimeRange", b1 =>
                     {
                         b1.IsRequired();
 
@@ -306,7 +306,7 @@ partial class _20260829221717_UpdateSettings
                 b.ToTable("Schedules");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.Settings.Setting", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.Settings.Setting", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -327,9 +327,9 @@ partial class _20260829221717_UpdateSettings
                 b.ToTable("Settings");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.CommunityAggregate.RelationshipEntity.Relationship", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.CommunityAggregate.RelationshipEntity.Relationship", b =>
             {
-                b.HasOne("LowPressureZone.Domain.CommunityAggregate.Community", "Community")
+                b.HasOne("LowPressureZone.Content.Domain.CommunityAggregate.Community", "Community")
                     .WithMany("Relationships")
                     .HasForeignKey("CommunityId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -338,23 +338,23 @@ partial class _20260829221717_UpdateSettings
                 b.Navigation("Community");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.ScheduleAggregate.ClashSlotEntity.ClashSlot", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.ScheduleAggregate.ClashSlotEntity.ClashSlot", b =>
             {
-                b.HasOne("LowPressureZone.Domain.PerformerAggregate.Performer", "PerformerOne")
+                b.HasOne("LowPressureZone.Content.Domain.PerformerAggregate.Performer", "PerformerOne")
                     .WithMany()
                     .HasForeignKey("PerformerOneId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired()
                     .ExcludeForeignKeyFromMigrations(true);
 
-                b.HasOne("LowPressureZone.Domain.PerformerAggregate.Performer", "PerformerTwo")
+                b.HasOne("LowPressureZone.Content.Domain.PerformerAggregate.Performer", "PerformerTwo")
                     .WithMany()
                     .HasForeignKey("PerformerTwoId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired()
                     .ExcludeForeignKeyFromMigrations(true);
 
-                b.HasOne("LowPressureZone.Domain.ScheduleAggregate.Schedule", "Schedule")
+                b.HasOne("LowPressureZone.Content.Domain.ScheduleAggregate.Schedule", "Schedule")
                     .WithMany("ClashSlots")
                     .HasForeignKey("ScheduleId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -368,16 +368,16 @@ partial class _20260829221717_UpdateSettings
                 b.Navigation("Schedule");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.ScheduleAggregate.HourlySlotEntity.HourlySlot", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.ScheduleAggregate.HourlySlotEntity.HourlySlot", b =>
             {
-                b.HasOne("LowPressureZone.Domain.PerformerAggregate.Performer", "Performer")
+                b.HasOne("LowPressureZone.Content.Domain.PerformerAggregate.Performer", "Performer")
                     .WithMany()
                     .HasForeignKey("PerformerId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired()
                     .ExcludeForeignKeyFromMigrations(true);
 
-                b.HasOne("LowPressureZone.Domain.ScheduleAggregate.Schedule", "Schedule")
+                b.HasOne("LowPressureZone.Content.Domain.ScheduleAggregate.Schedule", "Schedule")
                     .WithMany("HourlySlots")
                     .HasForeignKey("ScheduleId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -389,9 +389,9 @@ partial class _20260829221717_UpdateSettings
                 b.Navigation("Schedule");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.ScheduleAggregate.Schedule", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.ScheduleAggregate.Schedule", b =>
             {
-                b.HasOne("LowPressureZone.Domain.CommunityAggregate.Community", "Community")
+                b.HasOne("LowPressureZone.Content.Domain.CommunityAggregate.Community", "Community")
                     .WithMany()
                     .HasForeignKey("CommunityId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -401,12 +401,12 @@ partial class _20260829221717_UpdateSettings
                 b.Navigation("Community");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.CommunityAggregate.Community", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.CommunityAggregate.Community", b =>
             {
                 b.Navigation("Relationships");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.ScheduleAggregate.Schedule", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.ScheduleAggregate.Schedule", b =>
             {
                 b.Navigation("ClashSlots");
 

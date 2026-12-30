@@ -1,7 +1,7 @@
 using FastEndpoints;
 using LowPressureZone.Data;
 using LowPressureZone.Domain.Enums;
-using LowPressureZone.Identity.Constants;
+using LowPressureZone.Identity.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace LowPressureZone.Api.Endpoints.Settings.Welcome;

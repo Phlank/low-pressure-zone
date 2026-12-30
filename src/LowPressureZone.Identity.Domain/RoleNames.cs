@@ -1,4 +1,4 @@
-﻿namespace LowPressureZone.Identity.Constants;
+﻿namespace LowPressureZone.Identity.Domain;
 
 public static class RoleNames
 {

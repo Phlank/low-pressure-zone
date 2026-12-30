@@ -9,7 +9,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\LowPressureZone.Domain\LowPressureZone.Domain.csproj"/>
+        <ProjectReference Include="..\LowPressureZone.Content.Domain\LowPressureZone.Content.Domain.csproj" />
         <ProjectReference Include="..\LowPressureZone.Infrastructure\LowPressureZone.Infrastructure.csproj"/>
         <ProjectReference Include="..\LowPressureZone.Scheduling.Domain\LowPressureZone.Scheduling.Domain.csproj" />
     </ItemGroup>
