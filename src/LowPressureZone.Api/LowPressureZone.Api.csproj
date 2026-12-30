@@ -56,6 +56,7 @@
         <ProjectReference Include="..\LowPressureZone.Identity\LowPressureZone.Identity.csproj" />
         <ProjectReference Include="..\LowPressureZone.Adapter.AzuraCast\LowPressureZone.Adapter.AzuraCast.csproj" />
         <ProjectReference Include="..\LowPressureZone.Infrastructure\LowPressureZone.Infrastructure.csproj" />
+        <ProjectReference Include="..\LowPressureZone.Stream\LowPressureZone.Stream.csproj" />
     </ItemGroup>
 
 </Project>

@@ -7,6 +7,8 @@ public sealed class StreamStatusResponse
     public required bool IsOnline { get; set; }
     public required bool IsLive { get; set; }
     public required bool IsStatusStale { get; set; }
+    public required bool HasCustomBackground { get; set; }
+    public required string? BackgroundVersion { get; set; }
     public required string? Name { get; set; }
     public required string? Type { get; set; }
     public required int ListenerCount { get; set; }

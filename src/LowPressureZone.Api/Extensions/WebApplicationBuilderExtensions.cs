@@ -108,6 +108,7 @@ public static class WebApplicationBuilderExtensions
             options.Assemblies = new[]
             {
                 Assembly.Load("LowPressureZone.Api"),
+                Assembly.Load("LowPressureZone.Stream"),
                 Assembly.Load("LowPressureZone.Scheduling.Application"),
                 Assembly.Load("LowPressureZone.Identity.Application")
             };

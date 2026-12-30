@@ -152,6 +152,7 @@ public sealed class ApiFixture : AppFixture<Program>
 
         await using var scope = Services.CreateAsyncScope();
         var dataContext = scope.ServiceProvider.GetRequiredService<DataContext>();
+        await dataContext.StreamerBackgrounds.ExecuteDeleteAsync();
         await dataContext.Broadcasts.ExecuteDeleteAsync();
         await dataContext.News.ExecuteDeleteAsync();
         await dataContext.ClashSlots.ExecuteDeleteAsync();

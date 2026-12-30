@@ -65,6 +65,12 @@ const router = createRouter({
             import('@/components/views/dashboard/broadcasts/DashboardBroadcastsView.vue')
         },
         {
+          path: 'background-approvals',
+          name: 'Background approvals',
+          component: () => import('@/components/views/dashboard/BackgroundApprovalsView.vue'),
+          meta: { auth: true, roles: [roles.admin, roles.organizer] }
+        },
+        {
           path: 'streaming',
           name: 'Streaming',
           component: () =>

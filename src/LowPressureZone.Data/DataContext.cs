@@ -9,6 +9,7 @@ using LowPressureZone.Scheduling.Domain.ScheduleAggregate.ClashSlotEntity;
 using LowPressureZone.Scheduling.Domain.ScheduleAggregate.HourlySlotEntity;
 using LowPressureZone.Scheduling.Domain.ScheduleAggregate.HourlySlotEntity.PrerecordedMixEntity;
 using LowPressureZone.Scheduling.Domain.UploadedMediaAggregate;
+using LowPressureZone.Scheduling.Domain.StreamerBackgroundAggregate;
 using Microsoft.EntityFrameworkCore;
 
 namespace LowPressureZone.Data;
@@ -19,6 +20,7 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
     public DbSet<News> News { get; set; }
     public DbSet<Performer> Performers { get; set; }
     public DbSet<UploadedMedia> UploadedMedia { get; set; }
+    public DbSet<StreamerBackground> StreamerBackgrounds { get; set; }
     
     public DbSet<Community> Communities { get; set; }
 
@@ -48,5 +50,10 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
         ClashSlot.OnModelCreating(modelBuilder);
 
         modelBuilder.Entity<Setting>().HasIndex(nameof(Setting.Key)).IsUnique();
+        modelBuilder.Entity<StreamerBackground>(entity =>
+        {
+            entity.HasKey(background => background.Id);
+            entity.HasIndex(background => background.StreamerId).IsUnique();
+        });
     }
 }

@@ -1,7 +1,8 @@
 <template>
   <div
     ref="appRef"
-    class="app">
+    class="app"
+    :style="backgroundStyle">
     <Toast class="app__toast" />
     <SiteLayout />
   </div>
@@ -15,8 +16,15 @@ import { useLocalStorage, useResizeObserver } from '@vueuse/core'
 import { mobileWidth } from '@/constants/size.ts'
 import { useAuthStore } from '@/stores/authStore.ts'
 import { isTrueString } from '@/utils/booleanUtils.ts'
+import { useStreamStore } from '@/stores/streamStore.ts'
 
 const auth = useAuthStore()
+const streamStore = useStreamStore()
+const backgroundStyle = computed(() => ({
+  backgroundImage: streamStore.customBackgroundUrl
+    ? `linear-gradient(rgb(0 0 0 / 35%), rgb(0 0 0 / 35%)), url("${streamStore.customBackgroundUrl}")`
+    : undefined
+}))
 
 onMounted(async () => {
   await auth.initializeAsync()
@@ -49,6 +57,10 @@ provide('isDarkMode', isDarkMode)
 
 .app {
   width: 100%;
+  min-height: 100vh;
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
 
   &__toast {
     max-width: calc(100vw - 2 * #{variables.$space-l});

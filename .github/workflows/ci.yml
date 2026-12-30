@@ -30,8 +30,8 @@ jobs:
       - name: Analyze CodeQL
         uses: github/codeql-action/analyze@v4
 
-  build-client:
-    name: Build Client
+  client:
+    name: Build & Test Client
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -47,6 +47,9 @@ jobs:
         working-directory: ./src/low-pressure-zone-client
       - run: yarn lint
         working-directory: ./src/low-pressure-zone-client
+      - name: Run client unit tests
+        run: yarn test
+        working-directory: ./src/low-pressure-zone-client
       - run: yarn build --mode production
         working-directory: ./src/low-pressure-zone-client
       - name: Upload build artifacts
@@ -55,8 +58,8 @@ jobs:
           name: client-build
           path: ./src/LowPressureZone.Api/wwwroot/
   
-  build-server:
-    name: Build Server
+  server:
+    name: Build & Test Server
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -71,18 +74,6 @@ jobs:
       - name: Build with security analysis
         run: dotnet build LowPressureZone.sln --no-restore -c Release -p:AnalysisModeSecurity=All
         working-directory: ./src
-        
-  test-server:
-    name: Test Server
-    runs-on: ubuntu-latest
-    needs: build-server
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: 11.0.x
       - name: Run integration tests
-        run: dotnet test --solution LowPressureZone.sln
+        run: dotnet test --solution LowPressureZone.sln --no-build -c Release
         working-directory: ./src

@@ -7,6 +7,7 @@
         <Tab value="dj-software">DJ software</Tab>
         <Tab value="external">Decks and mixer</Tab>
         <Tab value="info">Streaming info</Tab>
+        <Tab value="background">Background image</Tab>
       </TabList>
       <TabPanels>
         <TabPanel value="dj-software">
@@ -17,6 +18,9 @@
         </TabPanel>
         <TabPanel value="info">
           <StreamInformation />
+        </TabPanel>
+        <TabPanel value="background">
+          <StreamerBackgroundSettings />
         </TabPanel>
       </TabPanels>
     </Tabs>
@@ -29,6 +33,7 @@ import { onMounted, ref, type Ref } from 'vue'
 import SoftwareStreamingDirections from '@/components/views/dashboard/streaming/SoftwareStreamingDirections.vue'
 import ExternalStreamingDirections from '@/components/views/dashboard/streaming/ExternalStreamingDirections.vue'
 import StreamInformation from '@/components/views/dashboard/streaming/StreamInformation.vue'
+import StreamerBackgroundSettings from '@/components/views/dashboard/streaming/StreamerBackgroundSettings.vue'
 import { useConnectionInfoStore } from '@/stores/connectionInfoStore.ts'
 import { showErrorToast } from '@/utils/toastUtils.ts'
 

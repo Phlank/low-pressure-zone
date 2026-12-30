@@ -11,6 +11,8 @@ public class StreamStatusMapper : IResponseMapper
             IsOnline = status.IsOnline,
             IsLive = status.IsLive,
             IsStatusStale = status.IsStatusStale,
+            HasCustomBackground = status.HasCustomBackground,
+            BackgroundVersion = status.BackgroundVersion,
             Name = status.Name,
             Type = status.Type,
             ListenerCount = status.ListenerCount,

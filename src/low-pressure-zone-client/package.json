@@ -8,6 +8,7 @@
     "build": "run-p type-check \"build-only {@}\" --",
     "preview": "vite preview",
     "build-only": "vite build",
+    "test": "vitest run",
     "type-check": "vue-tsc --build",
     "lint": "eslint . --fix",
     "stylelint": "stylelint \"**/*.vue\"",
@@ -40,6 +41,7 @@
     "eslint": "^10.17.0",
     "eslint-plugin-vue": "^10.14.0",
     "jiti": "^2.7.0",
+    "jsdom": "^31.3.0",
     "npm-run-all2": "^8.0.4",
     "postcss": "^8.5.35",
     "postcss-html": "^2.0.1",
@@ -55,6 +57,7 @@
     "typescript": "~6.0.3",
     "vite": "^8.4.6",
     "vite-plugin-vue-devtools": "^8.2.1",
+    "vitest": "^5.1.2",
     "vue-tsc": "^3.4.4"
   },
   "packageManager": "yarn@4.19.0"

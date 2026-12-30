@@ -22,6 +22,8 @@ public sealed class GetStreamStatusTests(ApiFixture app) : ApiTestBase(app)
             IsOnline = true,
             IsLive = true,
             IsStatusStale = false,
+            HasCustomBackground = true,
+            BackgroundVersion = "test-version",
             Name = "DJ Test",
             Type = "AzuraCast",
             ListenerCount = 12,
@@ -38,6 +40,8 @@ public sealed class GetStreamStatusTests(ApiFixture app) : ApiTestBase(app)
         body.IsOnline.ShouldBeTrue();
         body.IsLive.ShouldBeTrue();
         body.IsStatusStale.ShouldBeFalse();
+        body.HasCustomBackground.ShouldBeTrue();
+        body.BackgroundVersion.ShouldBe("test-version");
         body.Name.ShouldBe("DJ Test");
         body.Type.ShouldBe("AzuraCast");
         body.ListenerCount.ShouldBe(12);
@@ -57,6 +61,20 @@ public sealed class GetStreamStatusTests(ApiFixture app) : ApiTestBase(app)
     }
 
     [Fact]
+    public async Task Anonymous_user_can_read_the_cached_stream_background()
+    {
+        App.StreamStatus.CachedBackground = new CachedStreamBackground([1, 2, 3, 4], "image/png", "test-version");
+
+        var response = await App.CreateAnonymousClient()
+                                .GetAsync("/api/stream/background", TestContext.Current.CancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        response.Content.Headers.ContentType?.MediaType.ShouldBe("image/png");
+        (await response.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken))
+            .ShouldBe(new byte[] { 1, 2, 3, 4 });
+    }
+
+    [Fact]
     public async Task Already_started_status_service_is_not_started_again()
     {
         App.StreamStatus.Status = new StreamStatus
@@ -64,6 +82,8 @@ public sealed class GetStreamStatusTests(ApiFixture app) : ApiTestBase(app)
             IsOnline = false,
             IsLive = false,
             IsStatusStale = true,
+            HasCustomBackground = false,
+            BackgroundVersion = null,
             Name = null,
             Type = null,
             ListenerCount = 0,

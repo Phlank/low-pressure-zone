@@ -90,6 +90,12 @@ const menuItems: MenuItem[] = [
     visible: true
   },
   {
+    label: 'Background approvals',
+    icon: 'pi pi-images',
+    route: '/dashboard/background-approvals',
+    visible: authStore.isInRole(roles.admin) || authStore.isInRole(roles.organizer)
+  },
+  {
     label: 'Stream Setup',
     icon: 'pi pi-wave-pulse',
     route: '/dashboard/streaming',

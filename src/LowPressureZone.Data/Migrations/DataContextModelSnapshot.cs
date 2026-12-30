@@ -17,18 +17,18 @@ partial class DataContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261125195300_DropHardForeignKeyToUploadMediaFromPrerecordedMix";
+    public override string LastMigrationId => "20261230024421_AddStreamerBackgrounds";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-        modelBuilder.Entity("LowPressureZone.Content.Domain.NewsAggregate.News", b =>
+        modelBuilder.Entity("LowPressureZone.Domain.NewsAggregate.News", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -52,7 +52,7 @@ partial class DataContextModelSnapshot : ModelSnapshot
                 b.ToTable("News");
             });
 
-        modelBuilder.Entity("LowPressureZone.Content.Domain.Settings.Setting", b =>
+        modelBuilder.Entity("LowPressureZone.Domain.Settings.Setting", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -370,6 +370,39 @@ partial class DataContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Schedules");
+            });
+
+        modelBuilder.Entity("LowPressureZone.Scheduling.Domain.StreamerBackgroundAggregate.StreamerBackground", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<string>("ApprovedContentType")
+                    .HasMaxLength(128)
+                    .HasColumnType("character varying(128)");
+
+                b.Property<string>("ApprovedS3Key")
+                    .HasMaxLength(512)
+                    .HasColumnType("character varying(512)");
+
+                b.Property<string>("PendingContentType")
+                    .HasMaxLength(128)
+                    .HasColumnType("character varying(128)");
+
+                b.Property<string>("PendingS3Key")
+                    .HasMaxLength(512)
+                    .HasColumnType("character varying(512)");
+
+                b.Property<int>("StreamerId")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("StreamerId")
+                    .IsUnique();
+
+                b.ToTable("StreamerBackgrounds");
             });
 
         modelBuilder.Entity("LowPressureZone.Scheduling.Domain.UploadedMediaAggregate.UploadedMedia", b =>
