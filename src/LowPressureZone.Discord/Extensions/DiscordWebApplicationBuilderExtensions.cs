@@ -23,6 +23,8 @@ public static class DiscordWebApplicationBuilderExtensions
         builder.Services.AddSingleton<CommandService>();
         builder.Services.AddSingleton<CommandHandler>();
 
+        builder.Services.AddKeyedScoped<ISlashCommandModule, LinkModule>(CommandHandler.LinkCommandName);
+
         if (builder.Configuration.GetSection(AudDConfiguration.Name).Exists()
             || builder.Configuration.GetSection(AcrCloudConfiguration.Name).Exists())
         {

@@ -16,6 +16,8 @@ public class CommandHandler(
 
     private static SlashCommandProperties LinkCommand => new SlashCommandBuilder().WithName(LinkCommandName)
                                                                                   .WithDescription("Finds a song by artist and title on Soundcloud.")
+                                                                                  .AddOption("artist", ApplicationCommandOptionType.String, "Artist of the track", isRequired: true)
+                                                                                  .AddOption("title", ApplicationCommandOptionType.String, "Title of the track", isRequired: true)
                                                                                   .Build();
 
     private static SlashCommandProperties IdCommand => new SlashCommandBuilder().WithName(IdCommandName)
@@ -27,7 +29,7 @@ public class CommandHandler(
         get
         {
             using var scope = scopeFactory.CreateScope();
-            List<SlashCommandProperties> commands = [];
+            var commands = new List<SlashCommandProperties>();
             if (scope.ServiceProvider.GetKeyedService<ISlashCommandModule>(LinkCommandName) != null)
                 commands.Add(LinkCommand);
             if (scope.ServiceProvider.GetKeyedService<ISlashCommandModule>(IdCommandName) != null)
