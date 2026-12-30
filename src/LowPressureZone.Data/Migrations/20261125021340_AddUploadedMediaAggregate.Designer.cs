@@ -26,7 +26,7 @@ partial class _20261125021340_AddUploadedMediaAggregate
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-        modelBuilder.Entity("LowPressureZone.Domain.NewsAggregate.News", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.NewsAggregate.News", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -50,7 +50,7 @@ partial class _20261125021340_AddUploadedMediaAggregate
                 b.ToTable("News");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.Settings.Setting", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.Settings.Setting", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()

@@ -1,6 +1,7 @@
 ﻿using FastEndpoints;
-using LowPressureZone.Identity.Entities;
+using LowPressureZone.Identity.Domain;
 using Microsoft.AspNetCore.Identity;
+using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 
 namespace LowPressureZone.Api.Endpoints.Users.Logout;
 

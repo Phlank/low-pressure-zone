@@ -25,7 +25,7 @@ partial class _20260816185950_EnrichNews
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-        modelBuilder.Entity("LowPressureZone.Domain.Entities.Broadcast", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.Entities.Broadcast", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -48,7 +48,7 @@ partial class _20260816185950_EnrichNews
                 b.ToTable("Broadcasts");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.Entities.Community", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.Entities.Community", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -81,7 +81,7 @@ partial class _20260816185950_EnrichNews
                 b.ToTable("Communities");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.Entities.CommunityRelationship", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.Entities.CommunityRelationship", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -113,7 +113,7 @@ partial class _20260816185950_EnrichNews
                 b.ToTable("CommunityRelationships");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.Entities.Schedule", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.Entities.Schedule", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -161,7 +161,7 @@ partial class _20260816185950_EnrichNews
                 b.ToTable("Schedules");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.Entities.Settings.Setting", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.Entities.Settings.Setting", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -188,7 +188,7 @@ partial class _20260816185950_EnrichNews
                 b.ToTable("Settings");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.Entities.Soundclash", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.Entities.Soundclash", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -238,7 +238,7 @@ partial class _20260816185950_EnrichNews
                 b.ToTable("Soundclashes");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.Entities.Timeslot", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.Entities.Timeslot", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -293,7 +293,7 @@ partial class _20260816185950_EnrichNews
                 b.ToTable("Timeslots");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.NewsAggregate.News", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.NewsAggregate.News", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -317,7 +317,7 @@ partial class _20260816185950_EnrichNews
                 b.ToTable("News", "lpz");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.PerformerAggregate.Performer", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.PerformerAggregate.Performer", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -343,9 +343,9 @@ partial class _20260816185950_EnrichNews
                 b.ToTable("Performers");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.Entities.CommunityRelationship", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.Entities.CommunityRelationship", b =>
             {
-                b.HasOne("LowPressureZone.Domain.Entities.Community", "Community")
+                b.HasOne("LowPressureZone.Content.Domain.Entities.Community", "Community")
                     .WithMany("Relationships")
                     .HasForeignKey("CommunityId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -354,9 +354,9 @@ partial class _20260816185950_EnrichNews
                 b.Navigation("Community");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.Entities.Schedule", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.Entities.Schedule", b =>
             {
-                b.HasOne("LowPressureZone.Domain.Entities.Community", "Community")
+                b.HasOne("LowPressureZone.Content.Domain.Entities.Community", "Community")
                     .WithMany("Schedules")
                     .HasForeignKey("CommunityId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -365,21 +365,21 @@ partial class _20260816185950_EnrichNews
                 b.Navigation("Community");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.Entities.Soundclash", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.Entities.Soundclash", b =>
             {
-                b.HasOne("LowPressureZone.Domain.PerformerAggregate.Performer", "PerformerOne")
+                b.HasOne("LowPressureZone.Content.Domain.PerformerAggregate.Performer", "PerformerOne")
                     .WithMany()
                     .HasForeignKey("PerformerOneId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.HasOne("LowPressureZone.Domain.PerformerAggregate.Performer", "PerformerTwo")
+                b.HasOne("LowPressureZone.Content.Domain.PerformerAggregate.Performer", "PerformerTwo")
                     .WithMany()
                     .HasForeignKey("PerformerTwoId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.HasOne("LowPressureZone.Domain.Entities.Schedule", "Schedule")
+                b.HasOne("LowPressureZone.Content.Domain.Entities.Schedule", "Schedule")
                     .WithMany("Soundclashes")
                     .HasForeignKey("ScheduleId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -392,16 +392,16 @@ partial class _20260816185950_EnrichNews
                 b.Navigation("Schedule");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.Entities.Timeslot", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.Entities.Timeslot", b =>
             {
-                b.HasOne("LowPressureZone.Domain.PerformerAggregate.Performer", "Performer")
+                b.HasOne("LowPressureZone.Content.Domain.PerformerAggregate.Performer", "Performer")
                     .WithMany()
                     .HasForeignKey("PerformerId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired()
                     .ExcludeForeignKeyFromMigrations(true);
 
-                b.HasOne("LowPressureZone.Domain.Entities.Schedule", "Schedule")
+                b.HasOne("LowPressureZone.Content.Domain.Entities.Schedule", "Schedule")
                     .WithMany("Timeslots")
                     .HasForeignKey("ScheduleId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -412,14 +412,14 @@ partial class _20260816185950_EnrichNews
                 b.Navigation("Schedule");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.Entities.Community", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.Entities.Community", b =>
             {
                 b.Navigation("Relationships");
 
                 b.Navigation("Schedules");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.Entities.Schedule", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.Entities.Schedule", b =>
             {
                 b.Navigation("Soundclashes");
 

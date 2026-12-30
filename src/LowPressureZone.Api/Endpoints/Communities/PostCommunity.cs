@@ -4,7 +4,7 @@ using LowPressureZone.Api.Extensions;
 using LowPressureZone.Core.Domain;
 using LowPressureZone.Data;
 using LowPressureZone.Scheduling.Domain.CommunityAggregate;
-using LowPressureZone.Identity.Constants;
+using LowPressureZone.Identity.Domain;
 
 namespace LowPressureZone.Api.Endpoints.Communities;
 

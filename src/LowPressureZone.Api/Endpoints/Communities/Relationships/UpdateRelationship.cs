@@ -1,11 +1,11 @@
 ﻿using FastEndpoints;
 using LowPressureZone.Api.Extensions;
 using LowPressureZone.Data;
-using LowPressureZone.Identity.Constants;
-using LowPressureZone.Identity.Entities;
+using LowPressureZone.Identity.Domain;
 using LowPressureZone.Identity.Extensions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 
 namespace LowPressureZone.Api.Endpoints.Communities.Relationships;
 

@@ -4,9 +4,9 @@ using System.Net;
 using FastEndpoints;
 using FluentValidation.Results;
 using LowPressureZone.Adapter.AzuraCast.Clients;
-using LowPressureZone.Identity.Constants;
-using LowPressureZone.Identity.Entities;
+using LowPressureZone.Identity.Domain;
 using Microsoft.AspNetCore.Identity;
+using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 
 namespace LowPressureZone.Api.Endpoints.Broadcasts.Download;
 

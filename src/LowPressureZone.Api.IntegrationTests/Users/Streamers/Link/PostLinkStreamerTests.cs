@@ -1,9 +1,10 @@
 using System.Net;
 using LowPressureZone.Adapter.AzuraCast.ApiSchema;
 using LowPressureZone.Api.IntegrationTests.Infrastructure;
-using LowPressureZone.Identity.Entities;
+using LowPressureZone.Identity.Domain;
 using Microsoft.AspNetCore.Identity;
 using static LowPressureZone.Api.IntegrationTests.Infrastructure.TestData;
+using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 
 namespace LowPressureZone.Api.IntegrationTests.Users.Streamers.Link;
 

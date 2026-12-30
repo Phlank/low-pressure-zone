@@ -1,4 +1,6 @@
+using System.Collections.Concurrent;
 using System.Net;
+using System.Xml.Linq;
 using Amazon.S3;
 using Amazon.S3.Model;
 using FluentEmail.Core;
@@ -15,11 +17,13 @@ using LowPressureZone.Scheduling.Domain.ScheduleAggregate;
 using LowPressureZone.Scheduling.Domain.ScheduleAggregate.ClashSlotEntity;
 using LowPressureZone.Scheduling.Domain.ScheduleAggregate.HourlySlotEntity;
 using LowPressureZone.Identity;
-using LowPressureZone.Identity.Constants;
-using LowPressureZone.Identity.Entities;
+using LowPressureZone.Identity.Domain;
+using LowPressureZone.Identity.Domain.AppRoleAggregate;
 using LowPressureZone.Infrastructure.Configuration.Streaming;
 using LowPressureZone.Stream.Status;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
+using Microsoft.AspNetCore.DataProtection.Repositories;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
@@ -29,6 +33,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Quartz;
 using Wolverine.EntityFrameworkCore;
+using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 
 namespace LowPressureZone.Api.IntegrationTests.Infrastructure;
 
@@ -55,6 +60,7 @@ public sealed class ApiFixture : AppFixture<Program>
         RemoveBackgroundServices(s);
         UseSqliteInMemory<DataContext>(s);
         UseSqliteInMemory<IdentityContext>(s);
+        s.PostConfigure<KeyManagementOptions>(options => options.XmlRepository = new InMemoryXmlRepository());
 
         s.RemoveAll<IAzuraCastClient>();
         s.AddSingleton(A.Fake<IAzuraCastClient>());
@@ -77,6 +83,7 @@ public sealed class ApiFixture : AppFixture<Program>
         var emailFactory = A.Fake<IFluentEmailFactory>();
         var email = A.Fake<IFluentEmail>();
         A.CallTo(() => email.SetFrom(A<string>._, A<string>._)).Returns(email);
+        A.CallTo(() => email.To(A<string>._)).Returns(email);
         A.CallTo(() => email.To(A<string>._, A<string>._)).Returns(email);
         A.CallTo(() => email.Subject(A<string>._)).Returns(email);
         A.CallTo(() => email.Body(A<string>._, A<bool>._)).Returns(email);
@@ -126,7 +133,7 @@ public sealed class ApiFixture : AppFixture<Program>
         foreach (var roleName in RoleNames.DatabaseRoles)
         {
             if (!await roleManager.RoleExistsAsync(roleName))
-                await roleManager.CreateAsync(new AppRole { Id = Guid.NewGuid(), Name = roleName });
+                await roleManager.CreateAsync(AppRole.Create(roleName));
         }
     }
 
@@ -163,15 +170,9 @@ public sealed class ApiFixture : AppFixture<Program>
     {
         await using var scope = Services.CreateAsyncScope();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
-        var user = new AppUser
-        {
-            Id = Guid.NewGuid(),
-            UserName = userName,
-            Email = $"{userName}@example.com",
-            EmailConfirmed = true,
-            DisplayName = userName,
-            StreamerId = streamerId
-        };
+        var user = AppUser.Create(Guid.NewGuid(), userName, $"{userName}@example.com", userName).Value;
+        user.EmailConfirmed = true;
+        if (streamerId.HasValue) user.LinkStreamer(streamerId.Value);
         (await userManager.CreateAsync(user)).Succeeded.ShouldBeTrue();
         if (isAdmin)
             (await userManager.AddToRoleAsync(user, RoleNames.Admin)).Succeeded.ShouldBeTrue();
@@ -336,6 +337,15 @@ public sealed class ApiFixture : AppFixture<Program>
     ///     <c>X-Forwarded-For</c> value per request.
     /// </summary>
     private static ClientOptions ThrottleBypassOptions => new() { ThrottleBypassHeaderName = "X-Forwarded-For" };
+
+    internal sealed class InMemoryXmlRepository : IXmlRepository
+    {
+        private readonly ConcurrentQueue<XElement> _elements = new();
+
+        public IReadOnlyCollection<XElement> GetAllElements() => _elements.Select(element => new XElement(element)).ToArray();
+
+        public void StoreElement(XElement element, string friendlyName) => _elements.Enqueue(new XElement(element));
+    }
 
     public HttpClient CreateAnonymousClient() => CreateClient(ThrottleBypassOptions);
 

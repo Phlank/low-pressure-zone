@@ -1,4 +1,4 @@
-﻿using LowPressureZone.Identity.Constants;
+﻿using LowPressureZone.Identity.Domain;
 
 namespace LowPressureZone.Api.Constants.Errors;
 

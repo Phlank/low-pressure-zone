@@ -8,11 +8,12 @@ using LowPressureZone.Api.Constants.Errors;
 using LowPressureZone.Api.Extensions;
 using LowPressureZone.Api.Utilities;
 using LowPressureZone.Identity;
-using LowPressureZone.Identity.Entities;
+using LowPressureZone.Identity.Domain;
 using LowPressureZone.Infrastructure.Emails;
 using LowPressureZone.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 
 namespace LowPressureZone.Api.Endpoints.Users.Register;
 
@@ -62,7 +63,7 @@ public class PostRegister(
         }
 
         var invitation = await identityContext.Invitations.FirstOrDefaultAsync(i => i.UserId == user.Id, ct);
-        if (invitation == null)
+        if (invitation == null || invitation.IsRegistered || invitation.IsCancelled)
         {
             await this.SendDelayedForbiddenAsync(_requestTime, ct);
             return;
@@ -102,7 +103,9 @@ public class PostRegister(
         ThrowIfAnyErrors();
 
         user.EmailConfirmed = true;
-        user.DisplayName = req.DisplayName;
+        var displayNameResult = user.ChangeDisplayName(req.DisplayName);
+        foreach (var failure in displayNameResult.Failures) AddError(failure);
+        ThrowIfAnyErrors();
         user.TwoFactorEnabled = true;
         user.LockoutEnabled = false;
         await userManager.UpdateAsync(user);
@@ -112,8 +115,12 @@ public class PostRegister(
             await emailService.SendAdminMessageAsync($"Failure to create streamer for new user: {createStreamerResult.Error}",
                                                 "Streamer creation failed");
 
-        invitation.IsRegistered = true;
-        invitation.RegistrationDate = DateTime.UtcNow;
+        var registrationResult = invitation.MarkRegistered(DateTime.UtcNow);
+        if (registrationResult.IsError)
+        {
+            await this.SendDelayedForbiddenAsync(_requestTime, ct);
+            return;
+        }
         await identityContext.SaveChangesAsync(ct);
 
         await Send.NoContentAsync(ct);

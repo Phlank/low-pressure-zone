@@ -19,7 +19,8 @@ using LowPressureZone.Discord.Extensions;
 using LowPressureZone.Identity;
 using LowPressureZone.TrackLookup;
 using LowPressureZone.Identity.Application;
-using LowPressureZone.Identity.Entities;
+using LowPressureZone.Identity.Domain;
+using LowPressureZone.Identity.Domain.AppRoleAggregate;
 using LowPressureZone.Infrastructure;
 using LowPressureZone.Infrastructure.Configuration;
 using LowPressureZone.Infrastructure.Configuration.Streaming;
@@ -43,6 +44,7 @@ using Wolverine;
 using Wolverine.EntityFrameworkCore;
 using Wolverine.ErrorHandling;
 using Wolverine.Postgresql;
+using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 using NightlyTaskService = LowPressureZone.Api.Services.NightlyTasks.NightlyTaskService;
 
 namespace LowPressureZone.Api.Extensions;

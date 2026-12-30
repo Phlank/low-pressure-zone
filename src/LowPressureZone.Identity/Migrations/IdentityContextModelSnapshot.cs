@@ -16,18 +16,18 @@ partial class IdentityContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261021125257_NeverGenerateValueForInvitationId";
+    public override string LastMigrationId => "20261230020058_SnapshotUpdate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0-rc.2.26504.105")
+            .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-        modelBuilder.Entity("LowPressureZone.Identity.Entities.AppRole", b =>
+        modelBuilder.Entity("LowPressureZone.Identity.Domain.AppRoleAggregate.AppRole", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -54,7 +54,7 @@ partial class IdentityContextModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetRoles");
             });
 
-        modelBuilder.Entity("LowPressureZone.Identity.Entities.AppUser", b =>
+        modelBuilder.Entity("LowPressureZone.Identity.Domain.AppUserAggregate.AppUser", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -127,7 +127,7 @@ partial class IdentityContextModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetUsers");
             });
 
-        modelBuilder.Entity("LowPressureZone.Identity.Entities.Invitation<System.Guid, LowPressureZone.Identity.Entities.AppUser>", b =>
+        modelBuilder.Entity("LowPressureZone.Identity.Domain.InvitationAggregate.Invitation<System.Guid, LowPressureZone.Identity.Domain.AppUserAggregate.AppUser>", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid");
@@ -283,11 +283,11 @@ partial class IdentityContextModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetUserTokens");
             });
 
-        modelBuilder.Entity("LowPressureZone.Identity.Entities.Invitation<System.Guid, LowPressureZone.Identity.Entities.AppUser>", b =>
+        modelBuilder.Entity("LowPressureZone.Identity.Domain.InvitationAggregate.Invitation<System.Guid, LowPressureZone.Identity.Domain.AppUserAggregate.AppUser>", b =>
             {
-                b.HasOne("LowPressureZone.Identity.Entities.AppUser", "User")
+                b.HasOne("LowPressureZone.Identity.Domain.AppUserAggregate.AppUser", "User")
                     .WithOne("Invitation")
-                    .HasForeignKey("LowPressureZone.Identity.Entities.Invitation<System.Guid, LowPressureZone.Identity.Entities.AppUser>", "UserId")
+                    .HasForeignKey("LowPressureZone.Identity.Domain.InvitationAggregate.Invitation<System.Guid, LowPressureZone.Identity.Domain.AppUserAggregate.AppUser>", "UserId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
@@ -296,7 +296,7 @@ partial class IdentityContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
             {
-                b.HasOne("LowPressureZone.Identity.Entities.AppRole", null)
+                b.HasOne("LowPressureZone.Identity.Domain.AppRoleAggregate.AppRole", null)
                     .WithMany()
                     .HasForeignKey("RoleId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -305,7 +305,7 @@ partial class IdentityContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
             {
-                b.HasOne("LowPressureZone.Identity.Entities.AppUser", null)
+                b.HasOne("LowPressureZone.Identity.Domain.AppUserAggregate.AppUser", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -314,7 +314,7 @@ partial class IdentityContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<System.Guid>", b =>
             {
-                b.HasOne("LowPressureZone.Identity.Entities.AppUser", null)
+                b.HasOne("LowPressureZone.Identity.Domain.AppUserAggregate.AppUser", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -323,13 +323,13 @@ partial class IdentityContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<System.Guid>", b =>
             {
-                b.HasOne("LowPressureZone.Identity.Entities.AppRole", null)
+                b.HasOne("LowPressureZone.Identity.Domain.AppRoleAggregate.AppRole", null)
                     .WithMany()
                     .HasForeignKey("RoleId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.HasOne("LowPressureZone.Identity.Entities.AppUser", null)
+                b.HasOne("LowPressureZone.Identity.Domain.AppUserAggregate.AppUser", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -338,14 +338,14 @@ partial class IdentityContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<System.Guid>", b =>
             {
-                b.HasOne("LowPressureZone.Identity.Entities.AppUser", null)
+                b.HasOne("LowPressureZone.Identity.Domain.AppUserAggregate.AppUser", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });
 
-        modelBuilder.Entity("LowPressureZone.Identity.Entities.AppUser", b =>
+        modelBuilder.Entity("LowPressureZone.Identity.Domain.AppUserAggregate.AppUser", b =>
             {
                 b.Navigation("Invitation");
             });

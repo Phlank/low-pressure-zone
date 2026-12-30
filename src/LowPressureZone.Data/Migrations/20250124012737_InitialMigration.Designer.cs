@@ -21,7 +21,7 @@ namespace LowPressureZone.Domain.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("LowPressureZone.Domain.Entities.Page", b =>
+            modelBuilder.Entity("LowPressureZone.Content.Domain.Entities.Page", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()

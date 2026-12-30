@@ -3,9 +3,9 @@ using LowPressureZone.Identity.Application.Commands.DisableStreamer;
 using LowPressureZone.Identity.Application.Commands.EnableStreamer;
 using LowPressureZone.Identity.Application.Commands.Lock;
 using LowPressureZone.Identity.Application.Commands.Unlock;
-using LowPressureZone.Identity.Constants;
-using LowPressureZone.Identity.Entities;
+using LowPressureZone.Identity.Domain;
 using Microsoft.AspNetCore.Identity;
+using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 
 namespace LowPressureZone.Api.Endpoints.Users.Enabled;
 

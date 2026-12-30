@@ -1,13 +1,23 @@
 using System.Net;
 using LowPressureZone.Api.IntegrationTests.Infrastructure;
-using LowPressureZone.Identity.Entities;
+using LowPressureZone.Identity.Domain;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 
 namespace LowPressureZone.Api.IntegrationTests.Users.VerifyToken;
 
 public sealed class GetVerifyTokenTests(ApiFixture app) : ApiTestBase(app)
 {
+    [Fact]
+    public void Test_host_uses_in_memory_data_protection_keys()
+    {
+        var options = App.Services.GetRequiredService<IOptions<KeyManagementOptions>>().Value;
+        options.XmlRepository.ShouldBeOfType<ApiFixture.InMemoryXmlRepository>();
+    }
+
     [Fact]
     public async Task Valid_invitation_token_is_accepted()
     {
@@ -44,7 +54,7 @@ public sealed class GetVerifyTokenTests(ApiFixture app) : ApiTestBase(app)
             var identity = scope.ServiceProvider.GetRequiredService<LowPressureZone.Identity.IdentityContext>();
             var invitation = await identity.Invitations.SingleAsync(
                 item => item.UserId == user.Id, TestContext.Current.CancellationToken);
-            invitation.IsRegistered = true;
+            invitation.MarkRegistered(DateTime.UtcNow).IsSuccess.ShouldBeTrue();
             await identity.SaveChangesAsync(TestContext.Current.CancellationToken);
         }
 

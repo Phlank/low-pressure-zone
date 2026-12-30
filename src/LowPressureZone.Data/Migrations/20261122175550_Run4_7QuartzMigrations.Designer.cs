@@ -26,7 +26,7 @@ partial class _20261122175550_Run4_7QuartzMigrations
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-        modelBuilder.Entity("LowPressureZone.Domain.NewsAggregate.News", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.NewsAggregate.News", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -50,7 +50,7 @@ partial class _20261122175550_Run4_7QuartzMigrations
                 b.ToTable("News");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.Settings.Setting", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.Settings.Setting", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()

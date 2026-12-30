@@ -1,9 +1,10 @@
-using LowPressureZone.Identity.Constants;
-using LowPressureZone.Identity.Entities;
+using LowPressureZone.Identity.Domain;
+using LowPressureZone.Identity.Domain.AppRoleAggregate;
 using LowPressureZone.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 
 namespace LowPressureZone.Identity.Extensions;
 
@@ -19,24 +20,7 @@ public static class DbContextExtensions
             if (seedData is null)
                 return;
             var hasher = new PasswordHasher<AppUser>();
-            var user = new AppUser
-            {
-                Id = Guid.NewGuid(),
-                AccessFailedCount = 0,
-                ConcurrencyStamp = Guid.NewGuid().ToString(),
-                Email = seedData.AdminEmail,
-                NormalizedEmail = seedData.AdminEmail.ToUpperInvariant().Normalize(),
-                EmailConfirmed = true,
-                LockoutEnabled = false,
-                LockoutEnd = null,
-                PhoneNumber = null,
-                PhoneNumberConfirmed = false,
-                SecurityStamp = Guid.NewGuid().ToString(),
-                TwoFactorEnabled = true,
-                DisplayName = seedData.AdminDisplayName,
-                UserName = seedData.AdminUsername,
-                NormalizedUserName = seedData.AdminUsername.ToUpperInvariant().Normalize()
-            };
+            var user = CreateAdminUser(seedData);
             var tempPassword = PasswordGenerator.Generate(16);
             var passwordHash = hasher.HashPassword(user, tempPassword);
             user.PasswordHash = passwordHash;
@@ -64,24 +48,7 @@ public static class DbContextExtensions
             if (seedData is null)
                 return;
             var hasher = new PasswordHasher<AppUser>();
-            var user = new AppUser
-            {
-                Id = Guid.NewGuid(),
-                AccessFailedCount = 0,
-                ConcurrencyStamp = Guid.NewGuid().ToString(),
-                Email = seedData.AdminEmail,
-                NormalizedEmail = seedData.AdminEmail.ToUpperInvariant().Normalize(),
-                EmailConfirmed = true,
-                LockoutEnabled = false,
-                LockoutEnd = null,
-                PhoneNumber = null,
-                PhoneNumberConfirmed = false,
-                SecurityStamp = Guid.NewGuid().ToString(),
-                TwoFactorEnabled = true,
-                DisplayName = seedData.AdminDisplayName,
-                UserName = seedData.AdminUsername,
-                NormalizedUserName = seedData.AdminUsername.ToUpperInvariant().Normalize()
-            };
+            var user = CreateAdminUser(seedData);
             var tempPassword = PasswordGenerator.Generate(16);
             var passwordHash = hasher.HashPassword(user, tempPassword);
             user.PasswordHash = passwordHash;
@@ -105,13 +72,7 @@ public static class DbContextExtensions
         foreach (var roleName in RoleNames.DatabaseRoles)
         {
             if (roles.Any(r => r.Name == roleName)) continue;
-            roles.Add(new AppRole
-            {
-                Id = Guid.NewGuid(),
-                Name = roleName,
-                NormalizedName = roleName.ToUpperInvariant(),
-                ConcurrencyStamp = Guid.NewGuid().ToString()
-            });
+            roles.Add(AppRole.Create(roleName));
         }
 
         context.SaveChanges();
@@ -123,16 +84,28 @@ public static class DbContextExtensions
         foreach (var roleName in RoleNames.DatabaseRoles)
         {
             if (await roles.AnyAsync(r => r.Name == roleName, ct)) continue;
-            roles.Add(new AppRole
-            {
-                Id = Guid.NewGuid(),
-                Name = roleName,
-                NormalizedName = roleName.ToUpperInvariant(),
-                ConcurrencyStamp = Guid.NewGuid().ToString()
-            });
+            roles.Add(AppRole.Create(roleName));
         }
 
         await context.SaveChangesAsync(ct);
+    }
+
+    private static AppUser CreateAdminUser(IdentitySeedData seedData)
+    {
+        var user = AppUser.Create(Guid.NewGuid(), seedData.AdminUsername, seedData.AdminEmail,
+                                  seedData.AdminDisplayName).Value;
+        user.AccessFailedCount = 0;
+        user.ConcurrencyStamp = Guid.NewGuid().ToString();
+        user.NormalizedEmail = seedData.AdminEmail.ToUpperInvariant().Normalize();
+        user.EmailConfirmed = true;
+        user.LockoutEnabled = false;
+        user.LockoutEnd = null;
+        user.PhoneNumber = null;
+        user.PhoneNumberConfirmed = false;
+        user.SecurityStamp = Guid.NewGuid().ToString();
+        user.TwoFactorEnabled = true;
+        user.NormalizedUserName = seedData.AdminUsername.ToUpperInvariant().Normalize();
+        return user;
     }
 
     private static IdentitySeedData? GetSeedData()

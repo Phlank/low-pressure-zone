@@ -3,7 +3,7 @@ using LowPressureZone.Api.Extensions;
 using LowPressureZone.Api.Permissions;
 using LowPressureZone.Data;
 using LowPressureZone.Scheduling.Domain.ScheduleAggregate.ClashSlotEntity;
-using LowPressureZone.Identity.Constants;
+using LowPressureZone.Identity.Domain;
 using LowPressureZone.Identity.Extensions;
 using Microsoft.EntityFrameworkCore;
 

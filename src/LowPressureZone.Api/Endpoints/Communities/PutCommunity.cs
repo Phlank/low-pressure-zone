@@ -3,7 +3,7 @@ using LowPressureZone.Api.Endpoints.Communities.Rules;
 using LowPressureZone.Api.Extensions;
 using LowPressureZone.Core.Domain;
 using LowPressureZone.Data;
-using LowPressureZone.Identity.Constants;
+using LowPressureZone.Identity.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace LowPressureZone.Api.Endpoints.Communities;

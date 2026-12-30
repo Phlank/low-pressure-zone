@@ -4,7 +4,7 @@ using LowPressureZone.Adapter.AzuraCast.Clients;
 using LowPressureZone.Identity;
 using LowPressureZone.Identity.Application.Commands.EnableStreamer;
 using LowPressureZone.Identity.Application.Jobs;
-using LowPressureZone.Identity.Constants;
+using LowPressureZone.Identity.Domain;
 using Microsoft.EntityFrameworkCore;
 using Quartz;
 

@@ -2,10 +2,11 @@
 using LowPressureZone.Adapter.AzuraCast.Clients;
 using LowPressureZone.Api.Constants;
 using LowPressureZone.Core;
-using LowPressureZone.Identity.Entities;
+using LowPressureZone.Identity.Domain;
 using LowPressureZone.Infrastructure.Emails;
 using LowPressureZone.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
+using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 using Results = LowPressureZone.Core.Results;
 
 namespace LowPressureZone.Api.Extensions;
@@ -44,7 +45,7 @@ public static class UserManagerExtensions
             return
                 Results.Err<string, string>($"Unable to create streamer for user: ${createResult.Error.ReasonPhrase ?? "No reason given by AzuraCast"}");
 
-        user.StreamerId = createResult.Value;
+        user.LinkStreamer(createResult.Value);
         await userManager.UpdateAsync(user);
         return Results.Ok<string, string>(password);
     }
@@ -60,7 +61,7 @@ public static class UserManagerExtensions
         var match = streamersResult.Value.FirstOrDefault(streamer => streamer.StreamerUsername == user.UserName);
         if (match is null) return Results.Err<bool, string>("No streamer found with matching username");
 
-        user.StreamerId = match.Id;
+        user.LinkStreamer(match.Id);
         await userManager.UpdateAsync(user);
         return Results.Ok<bool, string>(true);
     }

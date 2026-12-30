@@ -3,9 +3,10 @@ using FastEndpoints;
 using FluentValidation.Results;
 using LowPressureZone.Api.Constants;
 using LowPressureZone.Api.Extensions;
-using LowPressureZone.Identity.Entities;
+using LowPressureZone.Identity.Domain;
 using LowPressureZone.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
+using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 
 namespace LowPressureZone.Api.Endpoints.Users.ResetPassword;
 
