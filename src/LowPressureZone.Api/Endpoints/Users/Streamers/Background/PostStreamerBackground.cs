@@ -3,7 +3,8 @@ using LowPressureZone.Api.Extensions;
 using LowPressureZone.Api.Services.Files;
 using LowPressureZone.Data;
 using LowPressureZone.Infrastructure.Adapters;
-using LowPressureZone.Scheduling.Domain.StreamerBackgroundAggregate;
+using LowPressureZone.Content.Application.Commands.Approvals;
+using LowPressureZone.Content.Application.Commands.Approvals.SubmitBackground;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
@@ -71,9 +72,6 @@ public sealed class PostStreamerBackground(
                 return;
             }
 
-            var isNew = background is null;
-            background ??= StreamerBackground.Create(user.StreamerId.Value);
-
             var extension = contentType switch
             {
                 "image/jpeg" => "jpg",
@@ -89,10 +87,14 @@ public sealed class PostStreamerBackground(
                 return;
             }
 
-            if (isNew)
-                dataContext.StreamerBackgrounds.Add(background);
-            background.SubmitPending(pendingKey, contentType);
-            await dataContext.SaveChangesAsync(ct);
+            var submission = await new SubmitBackgroundCommand(user.StreamerId.Value, user.Id, user.DisplayName,
+                                                                  pendingKey, contentType).ExecuteAsync(ct);
+            this.ThrowIfDomainErrors(submission);
+            if (submission.Value == ApprovalCommandOutcome.Conflict)
+            {
+                ThrowError("A background image is already awaiting approval or changed while submitting.", 409);
+                return;
+            }
 
             await Send.NoContentAsync(ct);
         }

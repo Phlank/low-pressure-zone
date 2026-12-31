@@ -17,7 +17,7 @@ partial class DataContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261230024421_AddStreamerBackgrounds";
+    public override string LastMigrationId => "20261230212843_AddApprovals";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -71,6 +71,51 @@ partial class DataContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Settings");
+            });
+
+        modelBuilder.Entity("LowPressureZone.Domain.ApprovalAggregate.Approval", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("ResolvedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("ResolvedById")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("ResolvedByName")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<int>("Status")
+                    .IsConcurrencyToken()
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("SubjectId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("SubjectName")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<DateTimeOffset?>("SubmittedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("SubmittedById")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("Type")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Type", "SubjectId")
+                    .IsUnique()
+                    .HasFilter("\"Status\" = 0");
+
+                b.ToTable("Approvals");
             });
 
         modelBuilder.Entity("LowPressureZone.Scheduling.Domain.BroadcastAggregate.Broadcast", b =>
@@ -372,7 +417,7 @@ partial class DataContextModelSnapshot : ModelSnapshot
                 b.ToTable("Schedules");
             });
 
-        modelBuilder.Entity("LowPressureZone.Scheduling.Domain.StreamerBackgroundAggregate.StreamerBackground", b =>
+        modelBuilder.Entity("LowPressureZone.Domain.StreamerBackgroundAggregate.StreamerBackground", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -383,6 +428,7 @@ partial class DataContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(128)");
 
                 b.Property<string>("ApprovedS3Key")
+                    .IsConcurrencyToken()
                     .HasMaxLength(512)
                     .HasColumnType("character varying(512)");
 
@@ -391,6 +437,7 @@ partial class DataContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(128)");
 
                 b.Property<string>("PendingS3Key")
+                    .IsConcurrencyToken()
                     .HasMaxLength(512)
                     .HasColumnType("character varying(512)");
 

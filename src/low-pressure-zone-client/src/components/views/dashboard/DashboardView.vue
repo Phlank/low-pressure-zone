@@ -90,9 +90,9 @@ const menuItems: MenuItem[] = [
     visible: true
   },
   {
-    label: 'Background approvals',
-    icon: 'pi pi-images',
-    route: '/dashboard/background-approvals',
+    label: 'Approvals',
+    icon: 'pi pi-check-square',
+    route: '/dashboard/approvals',
     visible: authStore.isInRole(roles.admin) || authStore.isInRole(roles.organizer)
   },
   {

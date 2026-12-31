@@ -1,16 +1,13 @@
 using FastEndpoints;
-using LowPressureZone.Data;
-using LowPressureZone.Infrastructure.Adapters;
+using LowPressureZone.Api.Extensions;
+using LowPressureZone.Content.Application.Commands.Approvals;
+using LowPressureZone.Content.Application.Commands.Approvals.CancelBackground;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 
 namespace LowPressureZone.Api.Endpoints.Users.Streamers.Background;
 
-public sealed class DeleteStreamerBackground(
-    UserManager<AppUser> userManager,
-    DataContext dataContext,
-    IS3Adapter s3) : EndpointWithoutRequest
+public sealed class DeleteStreamerBackground(UserManager<AppUser> userManager) : EndpointWithoutRequest
 {
     public override void Configure() => Delete("/users/streamers/background");
 
@@ -23,22 +20,14 @@ public sealed class DeleteStreamerBackground(
             return;
         }
 
-        var background = await dataContext.StreamerBackgrounds
-                                          .FirstOrDefaultAsync(candidate => candidate.StreamerId == user.StreamerId.Value, ct);
-        if (background is null)
+        var cancellation = await new CancelBackgroundCommand(user.StreamerId.Value, user.Id, user.DisplayName, true)
+            .ExecuteAsync(ct);
+        this.ThrowIfDomainErrors(cancellation);
+        if (cancellation.Value == ApprovalCommandOutcome.Conflict)
         {
-            await Send.NoContentAsync(ct);
+            ThrowError("The background changed while removing it. Please refresh and try again.", 409);
             return;
         }
-
-        var approvedKey = background.RemoveApproved();
-        var pendingKey = background.RejectPending();
-        await dataContext.SaveChangesAsync(ct);
-
-        if (!string.IsNullOrWhiteSpace(approvedKey))
-            await s3.DeleteObjectAsync(approvedKey, ct);
-        if (!string.IsNullOrWhiteSpace(pendingKey))
-            await s3.DeleteObjectAsync(pendingKey, ct);
 
         await Send.NoContentAsync(ct);
     }

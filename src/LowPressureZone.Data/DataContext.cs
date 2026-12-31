@@ -9,7 +9,8 @@ using LowPressureZone.Scheduling.Domain.ScheduleAggregate.ClashSlotEntity;
 using LowPressureZone.Scheduling.Domain.ScheduleAggregate.HourlySlotEntity;
 using LowPressureZone.Scheduling.Domain.ScheduleAggregate.HourlySlotEntity.PrerecordedMixEntity;
 using LowPressureZone.Scheduling.Domain.UploadedMediaAggregate;
-using LowPressureZone.Scheduling.Domain.StreamerBackgroundAggregate;
+using LowPressureZone.Domain.StreamerBackgroundAggregate;
+using LowPressureZone.Domain.ApprovalAggregate;
 using Microsoft.EntityFrameworkCore;
 
 namespace LowPressureZone.Data;
@@ -21,6 +22,7 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
     public DbSet<Performer> Performers { get; set; }
     public DbSet<UploadedMedia> UploadedMedia { get; set; }
     public DbSet<StreamerBackground> StreamerBackgrounds { get; set; }
+    public DbSet<Approval> Approvals { get; set; }
     
     public DbSet<Community> Communities { get; set; }
 
@@ -47,6 +49,7 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
         Schedule.OnModelCreating(modelBuilder);
         HourlySlot.OnModelCreating(modelBuilder);
         PrerecordedMix.OnModelCreating(modelBuilder);
+        Approval.OnModelCreating(modelBuilder);
         ClashSlot.OnModelCreating(modelBuilder);
 
         modelBuilder.Entity<Setting>().HasIndex(nameof(Setting.Key)).IsUnique();
@@ -54,6 +57,8 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
         {
             entity.HasKey(background => background.Id);
             entity.HasIndex(background => background.StreamerId).IsUnique();
+            entity.Property(background => background.PendingS3Key).IsConcurrencyToken();
+            entity.Property(background => background.ApprovedS3Key).IsConcurrencyToken();
         });
     }
 }

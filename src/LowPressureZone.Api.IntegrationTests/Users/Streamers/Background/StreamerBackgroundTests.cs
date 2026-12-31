@@ -2,14 +2,26 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using LowPressureZone.Api.Endpoints.Users.Streamers.Background;
+using LowPressureZone.Api.Endpoints.Approvals;
 using LowPressureZone.Api.IntegrationTests.Infrastructure;
+using LowPressureZone.Core.Domain;
 using LowPressureZone.Data;
-using LowPressureZone.Scheduling.Domain.StreamerBackgroundAggregate;
+using LowPressureZone.Domain.StreamerBackgroundAggregate;
+using LowPressureZone.Domain.ApprovalAggregate;
 
 namespace LowPressureZone.Api.IntegrationTests.Users.Streamers.Background;
 
 public sealed class StreamerBackgroundTests(ApiFixture app) : ApiTestBase(app)
 {
+    [Fact]
+    public void Create_rejects_non_positive_streamer_ids()
+    {
+        StreamerBackground.Create(0).Errors.ShouldContain(
+            new RuleError("Must be greater than zero.", nameof(StreamerBackground.StreamerId)));
+        StreamerBackground.Create(-1).IsError.ShouldBeTrue();
+        StreamerBackground.Create(1).Value.StreamerId.ShouldBe(1);
+    }
+
     [Fact]
     public async Task Pending_backgrounds_include_linked_user_display_names()
     {
@@ -25,27 +37,30 @@ public sealed class StreamerBackgroundTests(ApiFixture app) : ApiTestBase(app)
             await identityContext.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             var dataContext = scope.ServiceProvider.GetRequiredService<DataContext>();
-            var background = StreamerBackground.Create(streamerId);
+            var background = StreamerBackground.Create(streamerId).Value;
             background.SubmitPending("pending.jpg", "image/jpeg");
-            var unlinkedBackground = StreamerBackground.Create(33);
+            var unlinkedBackground = StreamerBackground.Create(33).Value;
             unlinkedBackground.SubmitPending("unlinked.png", "image/png");
-            var approvedBackground = StreamerBackground.Create(34);
+            var approvedBackground = StreamerBackground.Create(34).Value;
             approvedBackground.SubmitPending("approved.jpg", "image/jpeg");
             approvedBackground.ApprovePending();
             dataContext.StreamerBackgrounds.AddRange(background, unlinkedBackground, approvedBackground);
+            dataContext.Approvals.AddRange(
+                Approval.Create(ApprovalType.StreamerBackground, background.Id, streamer.Id, null).Value,
+                Approval.Create(ApprovalType.StreamerBackground, unlinkedBackground.Id, streamer.Id, null).Value);
             await dataContext.SaveChangesAsync(TestContext.Current.CancellationToken);
         }
 
         var response = await App.CreateClientFor(admin)
-                                .GetAsync("/api/users/streamers/background/pending", TestContext.Current.CancellationToken);
+                                .GetAsync("/api/approvals", TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        var pending = await response.Content.ReadFromJsonAsync<List<StreamerBackgroundApprovalResponse>>(
+        var pending = await response.Content.ReadFromJsonAsync<List<ApprovalResponse>>(
             TestContext.Current.CancellationToken);
         pending.ShouldNotBeNull();
         pending.Count.ShouldBe(2);
-        pending.Single(background => background.StreamerId == streamerId).DisplayName.ShouldBe("A different display name");
-        pending.Single(background => background.StreamerId == 33).DisplayName.ShouldBeNull();
+        pending.Count(background => background.SubjectName == "A different display name").ShouldBe(1);
+        pending.Count(background => background.SubjectName is null).ShouldBe(1);
     }
 
     [Fact]
@@ -85,13 +100,14 @@ public sealed class StreamerBackgroundTests(ApiFixture app) : ApiTestBase(app)
         status.HasPendingBackground.ShouldBeTrue();
 
         var pendingResponse = await App.CreateClientFor(admin)
-                                       .GetAsync("/api/users/streamers/background/pending", TestContext.Current.CancellationToken);
+                                       .GetAsync("/api/approvals", TestContext.Current.CancellationToken);
         pendingResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
         using var pendingJson = JsonDocument.Parse(
             await pendingResponse.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         var pending = pendingJson.RootElement.EnumerateArray().Single();
-        pending.GetProperty("streamerId").GetInt32().ShouldBe(streamerId);
-        pending.GetProperty("displayName").GetString().ShouldBe("streamer");
+        pending.GetProperty("type").GetString().ShouldBe("StreamerBackground");
+        pending.GetProperty("subjectName").GetString().ShouldBe("streamer");
+        pending.GetProperty("id").GetGuid().ShouldNotBe(Guid.Empty);
     }
 
     [Fact]
@@ -100,19 +116,23 @@ public sealed class StreamerBackgroundTests(ApiFixture app) : ApiTestBase(app)
         const int streamerId = 31;
         var streamer = await App.CreateUserAsync("streamer", streamerId);
         var admin = await App.CreateUserAsync("admin", isAdmin: true);
+        Guid approvalId;
         await using (var scope = App.Services.CreateAsyncScope())
         {
             var dataContext = scope.ServiceProvider.GetRequiredService<DataContext>();
-            var background = StreamerBackground.Create(streamerId);
+            var background = StreamerBackground.Create(streamerId).Value;
             background.SubmitPending("streamer-backgrounds/31/approved/old.jpg", "image/jpeg");
             background.ApprovePending();
             background.SubmitPending("streamer-backgrounds/31/pending/test.jpg", "image/jpeg");
             dataContext.StreamerBackgrounds.Add(background);
+            var approval = Approval.Create(ApprovalType.StreamerBackground, background.Id, streamer.Id, "streamer").Value;
+            approvalId = approval.Id;
+            dataContext.Approvals.Add(approval);
             await dataContext.SaveChangesAsync(TestContext.Current.CancellationToken);
         }
 
         var response = await App.CreateClientFor(admin)
-                                .PostAsync("/api/users/streamers/background/pending/31/approve",
+                                .PostAsync($"/api/approvals/{approvalId}/approve",
                                            null,
                                            TestContext.Current.CancellationToken);
 

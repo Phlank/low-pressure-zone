@@ -65,9 +65,9 @@ const router = createRouter({
             import('@/components/views/dashboard/broadcasts/DashboardBroadcastsView.vue')
         },
         {
-          path: 'background-approvals',
-          name: 'Background approvals',
-          component: () => import('@/components/views/dashboard/BackgroundApprovalsView.vue'),
+          path: 'approvals',
+          name: 'Approvals',
+          component: () => import('@/components/views/dashboard/ApprovalsView.vue'),
           meta: { auth: true, roles: [roles.admin, roles.organizer] }
         },
         {
@@ -124,7 +124,7 @@ router.beforeEach(async (to) => {
     return Routes.Login
   }
 
-  const allowedRoles = (meta.roles ?? [])
+  const allowedRoles = meta.roles ?? []
   if (allowedRoles.length === 0 || authStore.isInAnyRoles(...allowedRoles)) {
     return
   }

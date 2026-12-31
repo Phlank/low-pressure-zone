@@ -14,6 +14,7 @@ using LowPressureZone.Adapter.AzuraCast;
 using LowPressureZone.Adapter.AzuraCast.Extensions;
 using LowPressureZone.Api.Auth;
 using LowPressureZone.Api.Services.AzuraCast;
+using LowPressureZone.Content.Application;
 using LowPressureZone.Data;
 using LowPressureZone.Discord.Extensions;
 using LowPressureZone.Identity;
@@ -109,6 +110,7 @@ public static class WebApplicationBuilderExtensions
             {
                 Assembly.Load("LowPressureZone.Api"),
                 Assembly.Load("LowPressureZone.Stream"),
+                Assembly.Load("LowPressureZone.Content.Application"),
                 Assembly.Load("LowPressureZone.Scheduling.Application"),
                 Assembly.Load("LowPressureZone.Identity.Application")
             };
@@ -146,6 +148,7 @@ public static class WebApplicationBuilderExtensions
         builder.Services.AddHostedService<NightlyTaskService>();
         builder.Services.AddHostedService<BroadcastSyncService>();
         builder.Services.RegisterServicesFromLowPressureZoneApi();
+        builder.Services.RegisterServicesFromLowPressureZoneContentApplication();
         builder.Services.RegisterServicesFromLowPressureZoneIdentityApplication();
         builder.Services.RegisterServicesFromLowPressureZoneSchedulingApplication();
         builder.Services.RegisterServicesFromLowPressureZoneInfrastructure();

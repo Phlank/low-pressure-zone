@@ -11,7 +11,7 @@ export enum Routes {
   Communities = '/dashboard/communities',
   Performers = '/dashboard/performers',
   Broadcasts = '/dashboard/broadcasts',
-  BackgroundApprovals = '/dashboard/background-approvals',
+  Approvals = '/dashboard/approvals',
   Admin = '/admin',
   ContentAreas = '/admin/contentareas',
   News = '/admin/news'

@@ -1,7 +1,9 @@
 using System.ComponentModel.DataAnnotations;
+using LowPressureZone.Core;
 using LowPressureZone.Core.Domain;
+using LowPressureZone.Domain.StreamerBackgroundAggregate.Rules;
 
-namespace LowPressureZone.Scheduling.Domain.StreamerBackgroundAggregate;
+namespace LowPressureZone.Domain.StreamerBackgroundAggregate;
 
 public sealed class StreamerBackground : Entity
 {
@@ -21,11 +23,9 @@ public sealed class StreamerBackground : Entity
 
     private StreamerBackground() { }
 
-    public static StreamerBackground Create(int streamerId)
-    {
-        if (streamerId <= 0) throw new ArgumentOutOfRangeException(nameof(streamerId));
-        return new StreamerBackground { StreamerId = streamerId };
-    }
+    public static DomainResult<StreamerBackground> Create(int streamerId) =>
+        Rule.ApplyIntoResult(new StreamerBackground { StreamerId = streamerId },
+                             new StreamerIdMustBePositiveRule(streamerId));
 
     public void SubmitPending(string s3Key, string contentType)
     {

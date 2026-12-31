@@ -1,16 +1,13 @@
 using FastEndpoints;
-using LowPressureZone.Data;
-using LowPressureZone.Infrastructure.Adapters;
+using LowPressureZone.Api.Extensions;
+using LowPressureZone.Content.Application.Commands.Approvals;
+using LowPressureZone.Content.Application.Commands.Approvals.CancelBackground;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 
 namespace LowPressureZone.Api.Endpoints.Users.Streamers.Background;
 
-public sealed class DeleteStreamerPendingBackground(
-    UserManager<AppUser> userManager,
-    DataContext dataContext,
-    IS3Adapter s3) : EndpointWithoutRequest
+public sealed class DeleteStreamerPendingBackground(UserManager<AppUser> userManager) : EndpointWithoutRequest
 {
     public override void Configure() => Delete("/users/streamers/background/pending");
 
@@ -23,17 +20,14 @@ public sealed class DeleteStreamerPendingBackground(
             return;
         }
 
-        var background = await dataContext.StreamerBackgrounds
-                                          .FirstOrDefaultAsync(candidate => candidate.StreamerId == user.StreamerId.Value, ct);
-        var pendingKey = background?.RejectPending();
-        if (string.IsNullOrWhiteSpace(pendingKey))
+        var cancellation = await new CancelBackgroundCommand(user.StreamerId.Value, user.Id, user.DisplayName, false)
+            .ExecuteAsync(ct);
+        this.ThrowIfDomainErrors(cancellation);
+        if (cancellation.Value == ApprovalCommandOutcome.Conflict)
         {
-            await Send.NoContentAsync(ct);
+            ThrowError("The background changed while cancelling. Please refresh and try again.", 409);
             return;
         }
-
-        await dataContext.SaveChangesAsync(ct);
-        await s3.DeleteObjectAsync(pendingKey, ct);
         await Send.NoContentAsync(ct);
     }
 }
