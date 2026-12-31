@@ -1,4 +1,4 @@
-using LowPressureZone.Domain.Settings;
+using LowPressureZone.Content.Domain.Settings;
 
 namespace LowPressureZone.Api.Endpoints.Settings.Welcome;
 

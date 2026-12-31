@@ -1,6 +1,6 @@
 using LowPressureZone.Core.Domain;
 
-namespace LowPressureZone.Domain.StreamerBackgroundAggregate.Rules;
+namespace LowPressureZone.Content.Domain.StreamerBackgroundAggregate.Rules;
 
 public sealed class StreamerIdMustBePositiveRule(int streamerId) : IRule
 {

@@ -1,6 +1,6 @@
 using LowPressureZone.Core.Domain;
 
-namespace LowPressureZone.Domain.NewsAggregate.Rules;
+namespace LowPressureZone.Content.Domain.NewsAggregate.Rules;
 
 public class ContentIsRequiredRule(string content) : IRule
 {

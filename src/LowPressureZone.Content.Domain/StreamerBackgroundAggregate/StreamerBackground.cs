@@ -1,9 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using LowPressureZone.Core;
 using LowPressureZone.Core.Domain;
-using LowPressureZone.Domain.StreamerBackgroundAggregate.Rules;
+using LowPressureZone.Content.Domain.StreamerBackgroundAggregate.Rules;
 
-namespace LowPressureZone.Domain.StreamerBackgroundAggregate;
+namespace LowPressureZone.Content.Domain.StreamerBackgroundAggregate;
 
 public sealed class StreamerBackground : Entity
 {

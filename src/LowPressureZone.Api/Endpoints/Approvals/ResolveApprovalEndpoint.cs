@@ -2,7 +2,7 @@ using FastEndpoints;
 using LowPressureZone.Api.Extensions;
 using LowPressureZone.Content.Application.Commands.Approvals;
 using LowPressureZone.Content.Application.Commands.Approvals.ResolveApproval;
-using LowPressureZone.Domain.ApprovalAggregate;
+using LowPressureZone.Content.Domain.ApprovalAggregate;
 using Microsoft.AspNetCore.Identity;
 using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 

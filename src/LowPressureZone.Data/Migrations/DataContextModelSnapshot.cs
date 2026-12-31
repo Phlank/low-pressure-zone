@@ -9,7 +9,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace LowPressureZone.Domain.Migrations;
+namespace LowPressureZone.Content.Domain.Migrations;
 
 [DbContext(typeof(DataContext))]
 partial class DataContextModelSnapshot : ModelSnapshot
@@ -28,7 +28,7 @@ partial class DataContextModelSnapshot : ModelSnapshot
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-        modelBuilder.Entity("LowPressureZone.Domain.NewsAggregate.News", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.NewsAggregate.News", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -52,7 +52,7 @@ partial class DataContextModelSnapshot : ModelSnapshot
                 b.ToTable("News");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.Settings.Setting", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.Settings.Setting", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -73,7 +73,7 @@ partial class DataContextModelSnapshot : ModelSnapshot
                 b.ToTable("Settings");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.ApprovalAggregate.Approval", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.ApprovalAggregate.Approval", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -417,7 +417,7 @@ partial class DataContextModelSnapshot : ModelSnapshot
                 b.ToTable("Schedules");
             });
 
-        modelBuilder.Entity("LowPressureZone.Domain.StreamerBackgroundAggregate.StreamerBackground", b =>
+        modelBuilder.Entity("LowPressureZone.Content.Domain.StreamerBackgroundAggregate.StreamerBackground", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()

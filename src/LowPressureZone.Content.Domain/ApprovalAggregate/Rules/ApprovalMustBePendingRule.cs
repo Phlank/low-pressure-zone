@@ -1,6 +1,6 @@
 using LowPressureZone.Core.Domain;
 
-namespace LowPressureZone.Domain.ApprovalAggregate.Rules;
+namespace LowPressureZone.Content.Domain.ApprovalAggregate.Rules;
 
 public sealed class ApprovalMustBePendingRule(Approval approval) : IRule
 {

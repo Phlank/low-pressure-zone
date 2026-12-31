@@ -1,6 +1,6 @@
 using FastEndpoints;
 using LowPressureZone.Core.Domain;
-using LowPressureZone.Domain.ApprovalAggregate;
+using LowPressureZone.Content.Domain.ApprovalAggregate;
 
 namespace LowPressureZone.Content.Application.Commands.Approvals.ResolveApproval;
 

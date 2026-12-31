@@ -1,4 +1,4 @@
-﻿namespace LowPressureZone.Domain.Interfaces;
+﻿namespace LowPressureZone.Content.Domain.Interfaces;
 
 public interface IDateTimeRange
 {

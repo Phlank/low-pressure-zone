@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace LowPressureZone.Domain.Migrations
+namespace LowPressureZone.Content.Domain.Migrations
 {
     /// <inheritdoc />
     public partial class AddLinkedUserIdsToAudiences : Migration

@@ -3,7 +3,7 @@ using LowPressureZone.Core.Domain;
 using LowPressureZone.Data;
 using LowPressureZone.Identity;
 using LowPressureZone.Infrastructure.Adapters;
-using LowPressureZone.Domain.ApprovalAggregate;
+using LowPressureZone.Content.Domain.ApprovalAggregate;
 using Microsoft.EntityFrameworkCore;
 
 namespace LowPressureZone.Content.Application.Commands.Approvals.ResolveApproval;

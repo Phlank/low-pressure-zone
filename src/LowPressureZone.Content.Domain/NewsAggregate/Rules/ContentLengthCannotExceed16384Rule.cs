@@ -1,6 +1,6 @@
 using LowPressureZone.Core.Domain;
 
-namespace LowPressureZone.Domain.NewsAggregate.Rules;
+namespace LowPressureZone.Content.Domain.NewsAggregate.Rules;
 
 public class ContentLengthCannotExceed16384Rule(string content) : IRule
 {

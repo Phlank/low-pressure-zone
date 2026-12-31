@@ -2,8 +2,8 @@ using FastEndpoints;
 using LowPressureZone.Core.Domain;
 using LowPressureZone.Data;
 using LowPressureZone.Infrastructure.Adapters;
-using LowPressureZone.Domain.ApprovalAggregate;
-using LowPressureZone.Domain.StreamerBackgroundAggregate;
+using LowPressureZone.Content.Domain.ApprovalAggregate;
+using LowPressureZone.Content.Domain.StreamerBackgroundAggregate;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 

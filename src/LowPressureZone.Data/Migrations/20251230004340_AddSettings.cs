@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace LowPressureZone.Domain.Migrations
+namespace LowPressureZone.Content.Domain.Migrations
 {
     /// <inheritdoc />
     public partial class AddSettings : Migration

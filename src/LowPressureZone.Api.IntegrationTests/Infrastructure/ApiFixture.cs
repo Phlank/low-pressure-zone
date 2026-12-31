@@ -37,7 +37,7 @@ using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 
 namespace LowPressureZone.Api.IntegrationTests.Infrastructure;
 
-using NewsItem = LowPressureZone.Domain.NewsAggregate.News;
+using NewsItem = LowPressureZone.Content.Domain.NewsAggregate.News;
 
 /// <summary>
 ///     Hosts the API in memory with SQLite in-memory databases, a faked AzuraCast client, an in-memory Quartz scheduler,

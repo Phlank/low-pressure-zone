@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using LowPressureZone.Core.Domain;
-using LowPressureZone.Domain.Enums;
+using LowPressureZone.Content.Domain.Enums;
 
-namespace LowPressureZone.Domain.Settings;
+namespace LowPressureZone.Content.Domain.Settings;
 
 public sealed class Setting : Entity
 {

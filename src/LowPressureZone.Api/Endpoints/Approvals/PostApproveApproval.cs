@@ -1,5 +1,5 @@
 using LowPressureZone.Identity.Domain;
-using LowPressureZone.Domain.ApprovalAggregate;
+using LowPressureZone.Content.Domain.ApprovalAggregate;
 using Microsoft.AspNetCore.Identity;
 using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 

@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace LowPressureZone.Domain.Migrations
+namespace LowPressureZone.Content.Domain.Migrations
 {
     [DbContext(typeof(DataContext))]
     [Migration("20250124012737_InitialMigration")]

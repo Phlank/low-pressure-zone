@@ -1,10 +1,10 @@
 using System.ComponentModel.DataAnnotations;
 using LowPressureZone.Core;
 using LowPressureZone.Core.Domain;
-using LowPressureZone.Domain.ApprovalAggregate.Rules;
+using LowPressureZone.Content.Domain.ApprovalAggregate.Rules;
 using Microsoft.EntityFrameworkCore;
 
-namespace LowPressureZone.Domain.ApprovalAggregate;
+namespace LowPressureZone.Content.Domain.ApprovalAggregate;
 
 public enum ApprovalType
 {

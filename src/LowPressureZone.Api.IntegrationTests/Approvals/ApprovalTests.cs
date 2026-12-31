@@ -3,8 +3,8 @@ using Amazon.S3.Model;
 using LowPressureZone.Api.Endpoints.Approvals;
 using LowPressureZone.Api.IntegrationTests.Infrastructure;
 using LowPressureZone.Data;
-using LowPressureZone.Domain.ApprovalAggregate;
-using LowPressureZone.Domain.StreamerBackgroundAggregate;
+using LowPressureZone.Content.Domain.ApprovalAggregate;
+using LowPressureZone.Content.Domain.StreamerBackgroundAggregate;
 using Microsoft.EntityFrameworkCore;
 using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 

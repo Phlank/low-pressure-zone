@@ -1,5 +1,5 @@
-﻿using LowPressureZone.Domain.NewsAggregate;
-using LowPressureZone.Domain.Settings;
+﻿using LowPressureZone.Content.Domain.NewsAggregate;
+using LowPressureZone.Content.Domain.Settings;
 using LowPressureZone.Scheduling.Domain.BroadcastAggregate;
 using LowPressureZone.Scheduling.Domain.CommunityAggregate;
 using LowPressureZone.Scheduling.Domain.CommunityAggregate.RelationshipEntity;
@@ -9,8 +9,8 @@ using LowPressureZone.Scheduling.Domain.ScheduleAggregate.ClashSlotEntity;
 using LowPressureZone.Scheduling.Domain.ScheduleAggregate.HourlySlotEntity;
 using LowPressureZone.Scheduling.Domain.ScheduleAggregate.HourlySlotEntity.PrerecordedMixEntity;
 using LowPressureZone.Scheduling.Domain.UploadedMediaAggregate;
-using LowPressureZone.Domain.StreamerBackgroundAggregate;
-using LowPressureZone.Domain.ApprovalAggregate;
+using LowPressureZone.Content.Domain.StreamerBackgroundAggregate;
+using LowPressureZone.Content.Domain.ApprovalAggregate;
 using Microsoft.EntityFrameworkCore;
 
 namespace LowPressureZone.Data;

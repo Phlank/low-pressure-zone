@@ -6,8 +6,8 @@ using LowPressureZone.Api.Endpoints.Approvals;
 using LowPressureZone.Api.IntegrationTests.Infrastructure;
 using LowPressureZone.Core.Domain;
 using LowPressureZone.Data;
-using LowPressureZone.Domain.StreamerBackgroundAggregate;
-using LowPressureZone.Domain.ApprovalAggregate;
+using LowPressureZone.Content.Domain.StreamerBackgroundAggregate;
+using LowPressureZone.Content.Domain.ApprovalAggregate;
 
 namespace LowPressureZone.Api.IntegrationTests.Users.Streamers.Background;
 

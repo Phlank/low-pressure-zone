@@ -2,7 +2,7 @@
 using System;
 using System.Collections.Generic;
 using LowPressureZone.Data;
-using LowPressureZone.Domain;
+using LowPressureZone.Content.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
@@ -11,7 +11,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace LowPressureZone.Domain.Migrations
+namespace LowPressureZone.Content.Domain.Migrations
 {
     [DbContext(typeof(DataContext))]
     [Migration("20250224023732_AddDescriptionToSchedules")]

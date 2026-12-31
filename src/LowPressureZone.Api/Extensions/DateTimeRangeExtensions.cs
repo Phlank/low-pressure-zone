@@ -1,4 +1,4 @@
-﻿using LowPressureZone.Domain.Interfaces;
+﻿using LowPressureZone.Content.Domain.Interfaces;
 
 namespace LowPressureZone.Api.Extensions;
 

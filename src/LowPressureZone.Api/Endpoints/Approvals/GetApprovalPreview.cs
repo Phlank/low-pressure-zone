@@ -2,7 +2,7 @@ using FastEndpoints;
 using LowPressureZone.Data;
 using LowPressureZone.Identity.Domain;
 using LowPressureZone.Infrastructure.Adapters;
-using LowPressureZone.Domain.ApprovalAggregate;
+using LowPressureZone.Content.Domain.ApprovalAggregate;
 using Microsoft.EntityFrameworkCore;
 
 namespace LowPressureZone.Api.Endpoints.Approvals;

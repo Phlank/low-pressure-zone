@@ -1,7 +1,7 @@
 using System.Text.Json;
 using FastEndpoints;
-using LowPressureZone.Domain.Enums;
-using LowPressureZone.Domain.Settings;
+using LowPressureZone.Content.Domain.Enums;
+using LowPressureZone.Content.Domain.Settings;
 
 namespace LowPressureZone.Api.Endpoints.Settings.Welcome;
 
