@@ -14,7 +14,7 @@ const API_URL = import.meta.env.VITE_API_URL
 export const useStreamStore = defineStore('streamStore', () => {
   const status = ref<StreamStatusResponse>(defaultStreamStatus)
   const getStatus = computed(() => status.value)
-  const customBackgroundUrl = ref<string | null>(null)
+  const customBackgroundImage = ref<Blob | null>(null)
   const mounts = computed(() =>
     status.value ? status.value.mounts.sort((a, b) => a.name.localeCompare(b.name)) : []
   )
@@ -33,14 +33,13 @@ export const useStreamStore = defineStore('streamStore', () => {
       backgroundRequestId++
       lastBackgroundName = null
       lastBackgroundVersion = null
-      if (customBackgroundUrl.value) URL.revokeObjectURL(customBackgroundUrl.value)
-      customBackgroundUrl.value = null
+      customBackgroundImage.value = null
       return
     }
     if (
       lastBackgroundName === newStatus.name &&
       lastBackgroundVersion === newStatus.backgroundVersion &&
-      customBackgroundUrl.value
+      customBackgroundImage.value
     ) return
     lastBackgroundName = newStatus.name
     lastBackgroundVersion = newStatus.backgroundVersion
@@ -50,12 +49,10 @@ export const useStreamStore = defineStore('streamStore', () => {
       if (!response.ok) throw new Error(`Background image request failed with status ${response.status}`)
       const image = await response.blob()
       if (requestId !== backgroundRequestId) return
-      if (customBackgroundUrl.value) URL.revokeObjectURL(customBackgroundUrl.value)
-      customBackgroundUrl.value = URL.createObjectURL(image)
+      customBackgroundImage.value = image
     } catch (error: unknown) {
       if (requestId === backgroundRequestId) {
-        if (customBackgroundUrl.value) URL.revokeObjectURL(customBackgroundUrl.value)
-        customBackgroundUrl.value = null
+        customBackgroundImage.value = null
         lastBackgroundName = null
         lastBackgroundVersion = null
         console.error('Failed to load the custom stream background.', error)
@@ -105,7 +102,7 @@ export const useStreamStore = defineStore('streamStore', () => {
   return {
     status: getStatus,
     mounts,
-    customBackgroundUrl,
+    customBackgroundImage,
     selectedMountName,
     selectedMountUrl,
     selectMount,

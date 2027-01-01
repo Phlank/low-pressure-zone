@@ -9,17 +9,19 @@
           :key="action.name">
           <Button
             :disabled="props.disabled"
+            :aria-label="action.name"
             :icon="action.icon"
             :severity="action.severity"
             class="grid-actions__buttons__item"
             outlined
             rounded
-            @click="emit(action.emit as any)" />
+            @click="handleActionClick(action, $event)" />
         </div>
       </div>
       <Button
         v-else
         :disabled="props.disabled"
+        aria-label="Actions"
         class="grid-actions__buttons__item"
         icon="pi pi-ellipsis-h"
         outlined
@@ -53,8 +55,11 @@ const props = withDefaults(
     showInfo?: boolean
     showResend?: boolean
     showDisconnect?: boolean
-    showDisable?: boolean,
-    showEnable?: boolean,
+    showDisable?: boolean
+    showEnable?: boolean
+    showPreview?: boolean
+    showApprove?: boolean
+    showDeny?: boolean
     disabled?: boolean
   }>(),
   {
@@ -69,6 +74,9 @@ const props = withDefaults(
     showDisconnect: false,
     showDisable: false,
     showEnable: false,
+    showPreview: false,
+    showApprove: false,
+    showDeny: false,
     disabled: false
   }
 )
@@ -88,6 +96,9 @@ const visibleActions = computed(() => {
   if (props.showDisconnect) actions.push(gridActions.disconnect)
   if (props.showDisable) actions.push(gridActions.disable)
   if (props.showEnable) actions.push(gridActions.enable)
+  if (props.showPreview) actions.push(gridActions.preview)
+  if (props.showApprove) actions.push(gridActions.approve)
+  if (props.showDeny) actions.push(gridActions.deny)
   return actions
 })
 
@@ -100,9 +111,14 @@ const handleCombinedClick = () => {
   showActionSelectDrawer.value = true
 }
 
-const handleDrawerActionClick = (action: GridAction) => {
+const handleActionClick = (action: GridAction, event: MouseEvent) => {
+  if (action.emit === 'preview') emit('preview', event)
+  else emit(action.emit as never)
+}
+
+const handleDrawerActionClick = (action: GridAction, event: MouseEvent) => {
   showActionSelectDrawer.value = false
-  emit(action.emit as never)
+  handleActionClick(action, event)
 }
 </script>
 
@@ -112,6 +128,7 @@ const handleDrawerActionClick = (action: GridAction) => {
 .grid-actions {
   &__buttons {
     width: 100px;
+    min-width: max-content;
     min-height: 40px;
     text-align: center;
 
@@ -123,6 +140,7 @@ const handleDrawerActionClick = (action: GridAction) => {
 
     @include variables.mobile {
       width: 40px;
+      min-width: 0;
     }
 
     &__item {

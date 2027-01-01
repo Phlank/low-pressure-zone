@@ -47,7 +47,8 @@ const mount = (mobile = false) => {
 }
 const button = (label: string) => {
   const result = [...document.querySelectorAll('button')].find(
-    (element) => element.textContent?.trim() === label
+    (element) =>
+      element.textContent?.trim() === label || element.getAttribute('aria-label') === label
   )
   if (!result) throw new Error(`Button not found: ${label}`)
   return result
@@ -90,7 +91,8 @@ describe('ApprovalsView', () => {
       expect(document.querySelector('table')?.textContent).toContain('Test streamer')
     )
     expect(button('Approve')).toBeDefined()
-    expect(button('Reject')).toBeDefined()
+    expect(button('Preview')).toBeDefined()
+    expect(button('Deny')).toBeDefined()
     tab('History').click()
     await vi.waitFor(() =>
       expect(document.querySelector('table')?.textContent).toContain('Reviewer')
@@ -99,9 +101,27 @@ describe('ApprovalsView', () => {
     expect(document.querySelector('table')?.textContent).toContain('Approved')
     expect(
       [...document.querySelectorAll('button')].some((element) =>
-        ['Preview', 'Approve', 'Reject'].includes(element.textContent?.trim() ?? '')
+        ['Preview', 'Approve', 'Deny'].includes(element.getAttribute('aria-label') ?? '')
       )
     ).toBe(false)
+  })
+
+  it('only offers desktop preview when available and opens the selected preview', async () => {
+    api.get.mockResolvedValue(
+      listResponse([pending, { ...pending, id: 'no-preview', canPreview: false }])
+    )
+    mount()
+    await vi.waitFor(() =>
+      expect(document.querySelectorAll('button[aria-label="Approve"]')).toHaveLength(2)
+    )
+    expect(document.querySelectorAll('button[aria-label="Preview"]')).toHaveLength(1)
+    const previewButton = button('Preview')
+    previewButton.click()
+    await vi.waitFor(() =>
+      expect(document.querySelector('img')?.getAttribute('src')).toBe(
+        'http://localhost/approvals/pending-id/preview'
+      )
+    )
   })
 
   it('uses mobile cards and a named action drawer with a credentialed preview', async () => {
@@ -139,7 +159,7 @@ describe('ApprovalsView', () => {
       await vi.waitFor(() =>
         expect(document.querySelector('table')?.textContent).toContain('Test streamer')
       )
-      const label = action === 'approve' ? 'Approve' : 'Reject'
+      const label = action === 'approve' ? 'Approve' : 'Deny'
       button(label).click()
       await vi.waitFor(() => expect(button(label).disabled).toBe(true))
       button(label).click()

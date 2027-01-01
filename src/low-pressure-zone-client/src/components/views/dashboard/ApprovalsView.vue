@@ -76,29 +76,17 @@
           </Column>
           <Column
             v-if="view === 'pending'"
+            class="grid-action-col grid-action-col--3"
             header="Actions">
             <template #body="{ data }: { data: ApprovalResponse }">
-              <ButtonGroup>
-                <Button
-                  v-if="data.canPreview"
-                  label="Preview"
-                  icon="pi pi-eye"
-                  severity="secondary"
-                  :disabled="isBusy || isLoading"
-                  @click="showPreview(data, $event)" />
-                <Button
-                  label="Approve"
-                  icon="pi pi-check"
-                  severity="success"
-                  :disabled="isBusy || isLoading"
-                  @click="resolveApproval(data, 'approve')" />
-                <Button
-                  label="Reject"
-                  icon="pi pi-times"
-                  severity="danger"
-                  :disabled="isBusy || isLoading"
-                  @click="resolveApproval(data, 'reject')" />
-              </ButtonGroup>
+              <GridActions
+                :show-preview="data.canPreview"
+                :disabled="isBusy || isLoading"
+                show-approve
+                show-deny
+                @preview="showPreview(data, $event)"
+                @approve="resolveApproval(data, 'approve')"
+                @deny="resolveApproval(data, 'reject')" />
             </template>
           </Column>
         </DataTable>
@@ -224,7 +212,6 @@
 <script lang="ts" setup>
 import {
   Button,
-  ButtonGroup,
   Card,
   Column,
   DataTable,
@@ -253,6 +240,7 @@ import tryHandleUnsuccessfulResponse from '@/api/tryHandleUnsuccessfulResponse.t
 import { mobilePaginatorTemplate } from '@/constants/componentTemplates.ts'
 import { showSuccessToast } from '@/utils/toastUtils.ts'
 import { parseDate } from '@/utils/dateUtils.ts'
+import GridActions from '@/components/data/grid-actions/GridActions.vue'
 
 const isMobile = inject('isMobile', ref(false))
 const toast = useToast()
@@ -294,7 +282,7 @@ const refresh = async () => {
   selected.value = null
 }
 
-const openActions = (approval: ApprovalResponse, event: Event) => {
+const openActions = (approval: ApprovalResponse, event: MouseEvent) => {
   actionTrigger = event.currentTarget as HTMLElement
   selected.value = approval
 }
@@ -305,7 +293,7 @@ const restoreFocus = () => {
   else refreshButton.value?.$el.focus()
 }
 
-const showPreview = (approval: ApprovalResponse, event: Event) => {
+const showPreview = (approval: ApprovalResponse, event: MouseEvent) => {
   if (isBusy.value || isLoading.value || !approval.canPreview) return
   if (!selected.value) actionTrigger = event.currentTarget as HTMLElement
   selected.value = null

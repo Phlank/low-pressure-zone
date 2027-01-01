@@ -35,14 +35,6 @@ describe('useStreamStore', () => {
     localStorage.clear()
     refreshMock.callback = undefined
     vi.stubGlobal('fetch', vi.fn())
-    Object.defineProperty(URL, 'createObjectURL', {
-      configurable: true,
-      value: vi.fn(() => 'blob:background')
-    })
-    Object.defineProperty(URL, 'revokeObjectURL', {
-      configurable: true,
-      value: vi.fn()
-    })
   })
 
   it('loads a custom background for a live stream', async () => {
@@ -56,7 +48,7 @@ describe('useStreamStore', () => {
     refreshMock.callback?.(liveStatus())
 
     await vi.waitFor(() => {
-      expect(store.customBackgroundUrl).toBe('blob:background')
+      expect(store.customBackgroundImage).toBeInstanceOf(Blob)
     })
     expect(fetchMock).toHaveBeenCalledWith('http://localhost/stream/background', { credentials: 'include' })
   })
@@ -71,7 +63,7 @@ describe('useStreamStore', () => {
     const status = liveStatus()
 
     refreshMock.callback?.(status)
-    await vi.waitFor(() => expect(store.customBackgroundUrl).toBe('blob:background'))
+    await vi.waitFor(() => expect(store.customBackgroundImage).toBeInstanceOf(Blob))
 
     refreshMock.callback?.({ ...status })
 
@@ -96,12 +88,12 @@ describe('useStreamStore', () => {
     refreshMock.callback?.({ ...status })
 
     await vi.waitFor(() => {
-      expect(store.customBackgroundUrl).toBe('blob:background')
+      expect(store.customBackgroundImage).toBeInstanceOf(Blob)
     })
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
-  it('clears and revokes the background when the stream goes offline', async () => {
+  it('clears the background when the stream goes offline', async () => {
     const fetchMock = vi.mocked(fetch)
     fetchMock.mockResolvedValue({
       ok: true,
@@ -110,11 +102,10 @@ describe('useStreamStore', () => {
     const store = useStreamStore()
 
     refreshMock.callback?.(liveStatus())
-    await vi.waitFor(() => expect(store.customBackgroundUrl).toBe('blob:background'))
+    await vi.waitFor(() => expect(store.customBackgroundImage).toBeInstanceOf(Blob))
 
     refreshMock.callback?.(liveStatus({ isLive: false, hasCustomBackground: false }))
 
-    expect(store.customBackgroundUrl).toBeNull()
-    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:background')
+    expect(store.customBackgroundImage).toBeNull()
   })
 })
