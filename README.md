@@ -66,6 +66,21 @@ endpoints used for disconnecting DJs from the radio and doing other management o
 FastEndpoints is used for building out API endpoints. Entity Framework Core is used for database interaction and
 migrations. Quarts.NET is used to manage scheduled and delayed tasks.
 
+### Discord bot
+
+Use `/rs message:glow1:wave2:hello` to post a RuneScape-style GIF. The message is limited to 160 characters,
+including effect prefixes. Prefixes are case-insensitive, may be combined in any order, and the last color or motion
+prefix wins:
+
+- Colors: `yellow:`, `red:`, `green:`, `cyan:`, `purple:`, `white:`, `flash1:`–`flash3:`, and `glow1:`–`glow3:`.
+- Motions: `wave:`, `wave2:`, `shake:`, `scroll:`, and `slide:`.
+
+Without prefixes, the GIF uses yellow text, no motion, medium size, and a stone background. Only one GIF can be
+generated at a time; other requests receive a temporary busy response. GIFs over 8 MiB and characters missing from
+the bundled DejaVu Sans Bold font are rejected. The font and rasterizer differ from the original browser generator,
+so the appearance is similar rather than pixel-identical. The font and native rendering libraries are included in
+the published application; no browser, external GIF service, or separately installed font is required.
+
 ### Deployment
 
 A new version is published and archived whenever a tag is pushed to the repository. This archive is downloaded from the

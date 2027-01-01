@@ -84,5 +84,5 @@ jobs:
         with:
           dotnet-version: 11.0.x
       - name: Run integration tests
-        run: dotnet test LowPressureZone.sln
+        run: dotnet test --solution LowPressureZone.sln
         working-directory: ./src
