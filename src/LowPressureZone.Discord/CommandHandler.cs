@@ -1,6 +1,7 @@
 using Discord;
 using Discord.WebSocket;
 using LowPressureZone.Discord.Modules;
+using LowPressureZone.Discord.RuneScape;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -13,6 +14,7 @@ public class CommandHandler(
 {
     public const string LinkCommandName = "link";
     public const string IdCommandName = "id";
+    public const string RuneScapeCommandName = "rs";
 
     private static SlashCommandProperties LinkCommand => new SlashCommandBuilder().WithName(LinkCommandName)
                                                                                   .WithDescription("Finds a song by artist and title on Soundcloud.")
@@ -24,6 +26,17 @@ public class CommandHandler(
                                                                                 .WithDescription("Attempt to identify the song currently playing on the stream.")
                                                                                 .Build();
 
+    internal static SlashCommandProperties RuneScapeCommand => new SlashCommandBuilder()
+        .WithName(RuneScapeCommandName)
+        .WithDescription("Create a RuneScape-style text GIF.")
+        .AddOption(new SlashCommandOptionBuilder()
+            .WithName("message")
+            .WithDescription("Message and optional effect prefixes, e.g. glow1:wave2:hello")
+            .WithType(ApplicationCommandOptionType.String)
+            .WithRequired(true)
+            .WithMaxLength(RuneScapeMessage.MaxLength))
+        .Build();
+
     private List<SlashCommandProperties> SlashCommands
     {
         get
@@ -34,6 +47,8 @@ public class CommandHandler(
                 commands.Add(LinkCommand);
             if (scope.ServiceProvider.GetKeyedService<ISlashCommandModule>(IdCommandName) != null)
                 commands.Add(IdCommand);
+            if (scope.ServiceProvider.GetKeyedService<ISlashCommandModule>(RuneScapeCommandName) != null)
+                commands.Add(RuneScapeCommand);
             return commands;
         }
     }

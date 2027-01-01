@@ -2,6 +2,7 @@ using Discord;
 using Discord.Commands;
 using Discord.WebSocket;
 using LowPressureZone.Discord.Modules;
+using LowPressureZone.Discord.RuneScape;
 using LowPressureZone.SongId.Configuration;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
@@ -24,6 +25,9 @@ public static class DiscordWebApplicationBuilderExtensions
         builder.Services.AddSingleton<CommandHandler>();
 
         builder.Services.AddKeyedScoped<ISlashCommandModule, LinkModule>(CommandHandler.LinkCommandName);
+        builder.Services.AddSingleton<IRuneScapeGifRenderer, RuneScapeGifRenderer>();
+        builder.Services.AddSingleton<RuneScapeCommandProcessor>();
+        builder.Services.AddKeyedScoped<ISlashCommandModule, RuneScapeModule>(CommandHandler.RuneScapeCommandName);
 
         if (builder.Configuration.GetSection(AudDConfiguration.Name).Exists()
             || builder.Configuration.GetSection(AcrCloudConfiguration.Name).Exists())
