@@ -16,7 +16,7 @@
               label="Refresh"
               icon="pi pi-refresh"
               :disabled="isBusy || isLoading"
-              @click="refresh" />
+              @click="refresh"/>
           </template>
         </Toolbar>
         <Message
@@ -43,7 +43,7 @@
               <span
                 v-for="(part, index) in textParts(subjectLabel(data))"
                 :key="index"
-                >{{ part }}<wbr
+              >{{ part }}<wbr
               /></span>
             </template>
           </Column>
@@ -55,7 +55,7 @@
           <Column
             v-if="view === 'history'"
             field="status"
-            header="Status" />
+            header="Status"/>
           <Column
             v-if="view === 'history'"
             header="Resolved">
@@ -70,7 +70,7 @@
               <span
                 v-for="(part, index) in textParts(data.resolvedByName ?? 'Unknown')"
                 :key="index"
-                >{{ part }}<wbr
+              >{{ part }}<wbr
               /></span>
             </template>
           </Column>
@@ -86,13 +86,13 @@
                 show-deny
                 @preview="showPreview(data, $event)"
                 @approve="resolveApproval(data, 'approve')"
-                @deny="resolveApproval(data, 'reject')" />
+                @deny="resolveApproval(data, 'reject')"/>
             </template>
           </Column>
         </DataTable>
         <ProgressSpinner
           v-else-if="isLoading"
-          aria-label="Loading approvals" />
+          aria-label="Loading approvals"/>
         <DataView
           v-else
           :key="view"
@@ -112,21 +112,21 @@
                 <span
                   v-for="(part, index) in textParts(subjectLabel(approval))"
                   :key="index"
-                  >{{ part }}<wbr
+                >{{ part }}<wbr
                 /></span>
               </template>
               <template #subtitle>{{ typeLabel(approval.type) }}</template>
               <template #content>
                 <p>Submitted: {{ dateLabel(approval.submittedAt) }}</p>
                 <template v-if="view === 'history'">
-                  <Tag :value="approval.status" />
+                  <Tag :value="approval.status"/>
                   <p>Resolved: {{ dateLabel(approval.resolvedAt) }}</p>
                   <p>
                     Resolved by:
                     <span
                       v-for="(part, index) in textParts(approval.resolvedByName ?? 'Unknown')"
                       :key="index"
-                      >{{ part }}<wbr
+                    >{{ part }}<wbr
                     /></span>
                   </p>
                 </template>
@@ -141,7 +141,7 @@
                   :disabled="isBusy"
                   outlined
                   fluid
-                  @click="openActions(approval, $event)" />
+                  @click="openActions(approval, $event)"/>
               </template>
             </Card>
           </template>
@@ -164,23 +164,23 @@
         severity="secondary"
         :disabled="isBusy || isLoading"
         fluid
-        @click="showPreview(selected, $event)" />
-      <Divider v-if="selected.canPreview" />
+        @click="showPreview(selected, $event)"/>
+      <Divider v-if="selected.canPreview"/>
       <Button
         label="Approve"
         icon="pi pi-check"
         severity="success"
         :disabled="isBusy || isLoading"
         fluid
-        @click="resolveApproval(selected, 'approve')" />
-      <Divider />
+        @click="resolveApproval(selected, 'approve')"/>
+      <Divider/>
       <Button
         label="Reject"
         icon="pi pi-times"
         severity="danger"
         :disabled="isBusy || isLoading"
         fluid
-        @click="resolveApproval(selected, 'reject')" />
+        @click="resolveApproval(selected, 'reject')"/>
     </template>
   </Drawer>
   <Dialog
@@ -205,7 +205,7 @@
       :alt="`Pending ${typeLabel(preview.type)} for ${subjectLabel(preview)}`"
       width="100%"
       crossorigin="use-credentials"
-      @error="previewFailed = true" />
+      @error="previewFailed = true"/>
   </Dialog>
 </template>
 
@@ -231,15 +231,15 @@ import {
   Toolbar,
   useToast
 } from 'openvue'
-import { computed, inject, ref, watch, type ComponentPublicInstance } from 'vue'
+import {computed, inject, ref, watch, type ComponentPublicInstance} from 'vue'
 import approvalsApi, {
   type ApprovalResponse,
   type ApprovalView
 } from '@/api/resources/approvalsApi.ts'
 import tryHandleUnsuccessfulResponse from '@/api/tryHandleUnsuccessfulResponse.ts'
-import { mobilePaginatorTemplate } from '@/constants/componentTemplates.ts'
-import { showSuccessToast } from '@/utils/toastUtils.ts'
-import { parseDate } from '@/utils/dateUtils.ts'
+import {mobilePaginatorTemplate} from '@/constants/componentTemplates.ts'
+import {showSuccessToast} from '@/utils/toastUtils.ts'
+import {parseDate} from '@/utils/dateUtils.ts'
 import GridActions from '@/components/data/grid-actions/GridActions.vue'
 
 const isMobile = inject('isMobile', ref(false))
@@ -327,6 +327,6 @@ watch(
     approvals.value = []
     void refresh()
   },
-  { immediate: true }
+  {immediate: true}
 )
 </script>
