@@ -45,9 +45,9 @@
     </Message>
     <Image
       v-else-if="preview"
-      :key="preview.id"
-      :src="approvalsApi.getPreviewUrl(preview.id)"
-      :alt="`Pending ${typeLabel(preview.type)} for ${subjectLabel(preview)}`"
+      :key="preview?.id"
+      :src="approvalsApi.getPreviewUrl(preview?.id)"
+      :alt="`Pending ${typeLabel(preview?.type)} for ${subjectLabel(preview)}`"
       width="100%"
       crossorigin="use-credentials"
       @error="previewFailed = true" />
@@ -58,8 +58,6 @@
 import {
   Button,
   Dialog,
-  Divider,
-  Drawer,
   Image,
   Message,
   Tab,
@@ -69,17 +67,15 @@ import {
   Tabs,
   useToast
 } from 'openvue'
-import { computed, inject, ref, watch, type ComponentPublicInstance } from 'vue'
+import { ref, watch, type ComponentPublicInstance } from 'vue'
 import approvalsApi, {
   type ApprovalResponse,
   type ApprovalView
 } from '@/api/resources/approvalsApi.ts'
 import tryHandleUnsuccessfulResponse from '@/api/tryHandleUnsuccessfulResponse.ts'
 import { showSuccessToast } from '@/utils/toastUtils.ts'
-import { parseDate } from '@/utils/dateUtils.ts'
 import ApprovalsGrid from './ApprovalsGrid.vue'
 
-const isMobile = inject('isMobile', ref(false))
 const toast = useToast()
 const view = ref<ApprovalView>('pending')
 const approvals = ref<ApprovalResponse[]>([])
@@ -93,9 +89,6 @@ const refreshButton = ref<ComponentPublicInstance | null>(null)
 let actionTrigger: HTMLElement | null = null
 let refreshVersion = 0
 
-const emptyMessage = computed(() =>
-  view.value === 'pending' ? 'No approvals are pending.' : 'No approval history to display.'
-)
 const typeLabel = (type: string) => (type === 'StreamerBackground' ? 'Streamer background' : type)
 const subjectLabel = (approval: ApprovalResponse) => approval.subjectName ?? 'Unknown subject'
 
@@ -115,11 +108,6 @@ const refresh = async () => {
     preview.value = null
   }
   selected.value = null
-}
-
-const openActions = (approval: ApprovalResponse, event: MouseEvent) => {
-  actionTrigger = event.currentTarget as HTMLElement
-  selected.value = approval
 }
 
 const restoreFocus = () => {
