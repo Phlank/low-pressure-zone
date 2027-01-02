@@ -2,6 +2,7 @@
   <div
     ref="appRef"
     class="app">
+    <StreamBackground :image="streamStore.customBackgroundImage" />
     <Toast class="app__toast" />
     <SiteLayout />
   </div>
@@ -11,13 +12,15 @@
 import { Toast } from 'openvue'
 import { computed, onMounted, provide, ref, type Ref } from 'vue'
 import SiteLayout from './components/layout/site/SiteLayout.vue'
+import StreamBackground from './components/layout/site/StreamBackground.vue'
 import { useLocalStorage, useResizeObserver } from '@vueuse/core'
 import { mobileWidth } from '@/constants/size.ts'
 import { useAuthStore } from '@/stores/authStore.ts'
 import { isTrueString } from '@/utils/booleanUtils.ts'
+import { useStreamStore } from '@/stores/streamStore.ts'
 
 const auth = useAuthStore()
-
+const streamStore = useStreamStore()
 onMounted(async () => {
   await auth.initializeAsync()
 })
@@ -48,7 +51,10 @@ provide('isDarkMode', isDarkMode)
 @use '@/assets/styles/variables';
 
 .app {
+  position: relative;
+  isolation: isolate;
   width: 100%;
+  min-height: 100vh;
 
   &__toast {
     max-width: calc(100vw - 2 * #{variables.$space-l});

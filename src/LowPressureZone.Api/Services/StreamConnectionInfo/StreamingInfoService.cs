@@ -2,7 +2,6 @@
 using LowPressureZone.Adapter.AzuraCast.Clients;
 using LowPressureZone.Api.Extensions;
 using LowPressureZone.Core;
-using LowPressureZone.Identity.Domain;
 using LowPressureZone.Infrastructure.Configuration.Streaming;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;

@@ -11,12 +11,14 @@ namespace LowPressureZone.Stream.Status;
 [RegisterService<IStreamStatusService>(LifeTime.Singleton)]
 public sealed class AzuraCastStatusService(
     IAzuraCastClient client,
+    IStreamBackgroundCache backgroundCache,
     ILogger<AzuraCastStatusService> logger)
     : BackgroundService, IStreamStatusService
 {
     private readonly Lock _statusLock = new();
 
     public StreamStatus? Status { get; private set; }
+    public CachedStreamBackground? CachedBackground => backgroundCache.CachedBackground;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -43,6 +45,7 @@ public sealed class AzuraCastStatusService(
             }
 
             var content = result.Value;
+            await backgroundCache.RefreshAsync(content, ct);
             lock (_statusLock)
             {
                 DateTimeOffset? startTime = null;
@@ -60,6 +63,8 @@ public sealed class AzuraCastStatusService(
                     IsOnline = content.IsOnline,
                     IsLive = content.Live.IsLive,
                     IsStatusStale = false,
+                    HasCustomBackground = backgroundCache.CachedBackground is not null,
+                    BackgroundVersion = backgroundCache.CachedBackground?.Version,
                     Name = GetStreamName(content),
                     Type = "AzuraCast",
                     ListenerCount = content.Listeners.Current,

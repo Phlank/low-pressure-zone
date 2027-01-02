@@ -62,10 +62,12 @@ export const useRefresh = <TResponse, TParams = void>(
   const startAutoRefresh = () => {
     if (!isAutoRefreshing.value) {
       isAutoRefreshing.value = true
-      autoRefresh().then().catch(() => {
-        isAutoRefreshing.value = false
-        startAutoRefresh()
-      })
+      autoRefresh()
+        .then()
+        .catch(() => {
+          isAutoRefreshing.value = false
+          startAutoRefresh()
+        })
     }
   }
 

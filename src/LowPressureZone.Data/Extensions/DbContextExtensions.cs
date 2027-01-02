@@ -1,4 +1,4 @@
-﻿using LowPressureZone.Domain;
+﻿using LowPressureZone.Content.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace LowPressureZone.Data.Extensions;

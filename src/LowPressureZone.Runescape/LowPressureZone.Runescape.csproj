@@ -1,0 +1,31 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="15.1.2" GeneratePathProperty="true" />
+        <PackageReference Include="SkiaSharp" Version="3.119.4" GeneratePathProperty="true" />
+        <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.4" GeneratePathProperty="true" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <EmbeddedResource Include="Assets\DejaVuSans-Bold.ttf" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Content Include="..\..\..\..\..\.nuget\packages\magick.net-q8-anycpu\15.1.2\Notice.txt">
+        <Link>ThirdPartyNotices\Magick.NET-Notice.txt</Link>
+      </Content>
+      <Content Include="..\..\..\..\..\.nuget\packages\skiasharp.nativeassets.linux.nodependencies\3.119.4\THIRD-PARTY-NOTICES.txt">
+        <Link>ThirdPartyNotices\SkiaSharp-ThirdPartyNotices.txt</Link>
+      </Content>
+      <Content Include="..\..\..\..\..\.nuget\packages\skiasharp\3.119.4\LICENSE.txt">
+        <Link>ThirdPartyNotices\SkiaSharp-LICENSE.txt</Link>
+      </Content>
+    </ItemGroup>
+
+</Project>

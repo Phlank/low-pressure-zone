@@ -13,7 +13,11 @@ export const hourlySlotsApi = {
       sendPostXhr(route(scheduleId), request, progressRef),
   put:
     (scheduleId: string) =>
-    <TRequest extends HourlySlotRequest>(id: string, request: TRequest, progressRef?: Ref<number>) =>
+    <TRequest extends HourlySlotRequest>(
+      id: string,
+      request: TRequest,
+      progressRef?: Ref<number>
+    ) =>
       sendPutXhr(route(scheduleId, id), request, progressRef)
 }
 
@@ -24,7 +28,7 @@ export interface HourlySlotRequest {
   duration: number
   replaceMedia: boolean
   deleteMedia: boolean
-  file: File | null,
+  file: File | null
   reminderTime: string | null
 }
 
@@ -40,6 +44,6 @@ export interface HourlySlotResponse {
   isPrerecorded: boolean
   isEditable: boolean
   isDeletable: boolean
-  type: 'Hourly',
+  type: 'Hourly'
   reminderTime: string | null
 }

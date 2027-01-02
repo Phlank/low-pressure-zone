@@ -33,7 +33,7 @@ import { Skeleton } from 'openvue'
 import { computed, ref } from 'vue'
 import ScheduleNavigator from '@/components/controls/ScheduleNavigator.vue'
 import { useScheduleStore } from '@/stores/scheduleStore.ts'
-import MarkdownContent from "@/components/controls/MarkdownContent.vue";
+import MarkdownContent from '@/components/controls/MarkdownContent.vue'
 import HomeScheduleGrid from '@/components/views/home/HomeScheduleGrid.vue'
 
 const schedules = useScheduleStore()

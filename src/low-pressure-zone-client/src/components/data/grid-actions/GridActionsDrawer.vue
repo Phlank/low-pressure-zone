@@ -13,7 +13,7 @@
           :severity="action.severity"
           class="button"
           outlined
-          @click="emit('actionClicked', action)">
+          @click="emit('actionClicked', action, $event)">
           <div class="button-content">
             <i :class="action.icon"></i>
             <span>{{ action.name }}</span>
@@ -37,7 +37,7 @@ defineProps<{
 const visible: Ref<boolean | undefined> = defineModel('visible', { default: false })
 
 const emit = defineEmits<{
-  actionClicked: [action: GridAction]
+  actionClicked: [action: GridAction, event: MouseEvent]
 }>()
 </script>
 

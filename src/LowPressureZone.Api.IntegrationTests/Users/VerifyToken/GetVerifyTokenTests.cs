@@ -1,6 +1,5 @@
 using System.Net;
 using LowPressureZone.Api.IntegrationTests.Infrastructure;
-using LowPressureZone.Identity.Domain;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;

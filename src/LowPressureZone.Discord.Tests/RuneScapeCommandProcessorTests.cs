@@ -1,4 +1,5 @@
 using LowPressureZone.Discord.RuneScape;
+using LowPressureZone.Runescape;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace LowPressureZone.Discord.Tests;

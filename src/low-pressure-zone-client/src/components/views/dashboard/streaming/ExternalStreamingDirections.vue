@@ -29,7 +29,7 @@
     <img
       alt="Add a server in Butt"
       src="/stream-instructions/butt-add-server.png" />
-    <br/>
+    <br />
     <img
       alt="Butt test server settings setup"
       src="/stream-instructions/butt-test-server-settings.png" />

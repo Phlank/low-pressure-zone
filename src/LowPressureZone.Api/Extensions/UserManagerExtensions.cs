@@ -2,7 +2,6 @@
 using LowPressureZone.Adapter.AzuraCast.Clients;
 using LowPressureZone.Api.Constants;
 using LowPressureZone.Core;
-using LowPressureZone.Identity.Domain;
 using LowPressureZone.Infrastructure.Emails;
 using LowPressureZone.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;

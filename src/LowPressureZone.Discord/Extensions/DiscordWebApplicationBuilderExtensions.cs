@@ -3,6 +3,7 @@ using Discord.Commands;
 using Discord.WebSocket;
 using LowPressureZone.Discord.Modules;
 using LowPressureZone.Discord.RuneScape;
+using LowPressureZone.Runescape;
 using LowPressureZone.SongId.Configuration;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;

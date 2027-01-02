@@ -6,25 +6,25 @@
       reorderable-rows
       @row-reorder="onRowReorder"
       paginator>
-      <template #empty>
-        No data to display.
-      </template>
+      <template #empty> No data to display. </template>
       <Column row-reorder />
       <Column
         field="title"
         header="Title" />
       <Column class="grid-action-col grid-action-col--2">
         <template #body="{ data }: { data: TabContent }">
-            <GridActions
-              :disabled="isSubmittingReorder || isSubmittingDelete"
-              @edit="handleEdit(data)"
-              @delete="handleDelete(data)"
-              show-edit
-              show-delete />
+          <GridActions
+            :disabled="isSubmittingReorder || isSubmittingDelete"
+            @edit="handleEdit(data)"
+            @delete="handleDelete(data)"
+            show-edit
+            show-delete />
         </template>
       </Column>
       <template #paginatorstart>
-        <Button label="Create Tab" @click="handleCreate" />
+        <Button
+          label="Create Tab"
+          @click="handleCreate" />
       </template>
     </DataTable>
     <FormDrawer
@@ -56,13 +56,24 @@
 import { useWelcomeSettingsStore } from '@/stores/settings/welcomeSettingsStore.ts'
 import type { TabContent } from '@/api/resources/settingsApi.ts'
 import GridActions from '@/components/data/grid-actions/GridActions.vue'
-import { type DataTableRowReorderEvent, Divider, Tabs, TabList, Tab, TabPanels, TabPanel, DataTable, Column, Button } from 'openvue'
+import {
+  type DataTableRowReorderEvent,
+  Divider,
+  Tabs,
+  TabList,
+  Tab,
+  TabPanels,
+  TabPanel,
+  DataTable,
+  Column,
+  Button
+} from 'openvue'
 import FormDrawer from '@/components/form/FormDrawer.vue'
 import WelcomeSettingsTabForm from '@/components/form/requestForms/WelcomeSettingsTabForm.vue'
 import { type Ref, ref, useTemplateRef } from 'vue'
 import { createFormValidation } from '@/validation/types/formValidation.ts'
 import { notEmptyArray } from '@/validation/rules/arrayRules.ts'
-import MarkdownContent from "@/components/controls/MarkdownContent.vue";
+import MarkdownContent from '@/components/controls/MarkdownContent.vue'
 
 const welcomeSettings = useWelcomeSettingsStore()
 const welcomeSettingsTabFormRef = useTemplateRef('welcomeSettingsTabFormRef')

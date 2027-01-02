@@ -10,8 +10,7 @@ interface UseEntityFormParameters<
   TEntity extends Entity
 > {
   validationRules:
-    | PropertyRules<TFormState>
-    | ((formState: Ref<TFormState>) => PropertyRules<TFormState>)
+    PropertyRules<TFormState> | ((formState: Ref<TFormState>) => PropertyRules<TFormState>)
   formStateInitializeFn: ((entity?: TEntity) => Ref<TFormState>) | (() => Ref<TFormState>)
   entity?: TEntity
   createPersistentEntityFn?: (
@@ -73,8 +72,7 @@ export const useEntityForm = <
   if (formStateInitializeFn.length == 1) state = formStateInitializeFn(entity)
   else state = formStateInitializeFn()
 
-  const rules =
-    typeof validationRules === 'function' ? validationRules(state) : validationRules
+  const rules = typeof validationRules === 'function' ? validationRules(state) : validationRules
   const val: FormValidation<TFormState> = createFormValidation(state, rules)
   const isSubmitting = ref(false)
   const progress = ref(0)

@@ -1,6 +1,6 @@
-import { sendGet, sendPost, sendPut } from '../fetchFunctions.ts'
+import { sendDelete, sendGet, sendPost, sendPut } from '../fetchFunctions.ts'
 
-const route = (id?: string) => id ? `/users/${id}` : '/users'
+const route = (id?: string) => (id ? `/users/${id}` : '/users')
 
 export default {
   get: () => sendGet<UserResponse[]>(route()),
@@ -9,7 +9,22 @@ export default {
   putStreamer: (request: StreamerRequest) =>
     sendPut<StreamerRequest>(`${route()}/streamers`, request),
   getStreamerPassword: () => sendGet<StreamerPasswordResponse>(`${route()}/streamers/password`),
-  putEnabled: (id: string, enabled: boolean) => sendPut(`${route(id)}/enabled`, { enabled: enabled })
+  putEnabled: (id: string, enabled: boolean) =>
+    sendPut(`${route(id)}/enabled`, { enabled: enabled }),
+  getStreamerBackgroundStatus: () =>
+    sendGet<StreamerBackgroundStatusResponse>('/users/streamers/background'),
+  uploadStreamerBackground: (file: File) => {
+    const form = new FormData()
+    form.append('file', file)
+    return sendPost<FormData>('/users/streamers/background', form)
+  },
+  deleteStreamerBackground: () => sendDelete('/users/streamers/background'),
+  deleteStreamerPendingBackground: () => sendDelete('/users/streamers/background/pending')
+}
+
+export interface StreamerBackgroundStatusResponse {
+  hasApprovedBackground: boolean
+  hasPendingBackground: boolean
 }
 
 export interface UserResponse {

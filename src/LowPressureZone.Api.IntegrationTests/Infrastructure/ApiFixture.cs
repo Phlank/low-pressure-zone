@@ -37,7 +37,7 @@ using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 
 namespace LowPressureZone.Api.IntegrationTests.Infrastructure;
 
-using NewsItem = LowPressureZone.Domain.NewsAggregate.News;
+using NewsItem = LowPressureZone.Content.Domain.NewsAggregate.News;
 
 /// <summary>
 ///     Hosts the API in memory with SQLite in-memory databases, a faked AzuraCast client, an in-memory Quartz scheduler,
@@ -152,6 +152,8 @@ public sealed class ApiFixture : AppFixture<Program>
 
         await using var scope = Services.CreateAsyncScope();
         var dataContext = scope.ServiceProvider.GetRequiredService<DataContext>();
+        await dataContext.Approvals.ExecuteDeleteAsync();
+        await dataContext.StreamerBackgrounds.ExecuteDeleteAsync();
         await dataContext.Broadcasts.ExecuteDeleteAsync();
         await dataContext.News.ExecuteDeleteAsync();
         await dataContext.ClashSlots.ExecuteDeleteAsync();

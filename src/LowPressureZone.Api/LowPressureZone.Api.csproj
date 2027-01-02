@@ -51,11 +51,13 @@
         <ProjectReference Include="..\LowPressureZone.Data\LowPressureZone.Data.csproj" />
         <ProjectReference Include="..\LowPressureZone.Discord\LowPressureZone.Discord.csproj" />
         <ProjectReference Include="..\LowPressureZone.Content.Domain\LowPressureZone.Content.Domain.csproj" />
+        <ProjectReference Include="..\LowPressureZone.Content.Application\LowPressureZone.Content.Application.csproj" />
         <ProjectReference Include="..\LowPressureZone.Identity.Application\LowPressureZone.Identity.Application.csproj" />
         <ProjectReference Include="..\LowPressureZone.Scheduling.Application\LowPressureZone.Scheduling.Application.csproj" />
         <ProjectReference Include="..\LowPressureZone.Identity\LowPressureZone.Identity.csproj" />
         <ProjectReference Include="..\LowPressureZone.Adapter.AzuraCast\LowPressureZone.Adapter.AzuraCast.csproj" />
         <ProjectReference Include="..\LowPressureZone.Infrastructure\LowPressureZone.Infrastructure.csproj" />
+        <ProjectReference Include="..\LowPressureZone.Stream\LowPressureZone.Stream.csproj" />
     </ItemGroup>
 
 </Project>

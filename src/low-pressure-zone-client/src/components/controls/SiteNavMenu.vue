@@ -1,5 +1,7 @@
 <template>
-  <div class="site-nav-menu" style="display: flex">
+  <div
+    class="site-nav-menu"
+    style="display: flex">
     <Button
       aria-controls="navigation-menu"
       icon="pi pi-bars"

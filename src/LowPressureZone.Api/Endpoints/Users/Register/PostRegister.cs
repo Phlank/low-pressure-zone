@@ -8,7 +8,6 @@ using LowPressureZone.Api.Constants.Errors;
 using LowPressureZone.Api.Extensions;
 using LowPressureZone.Api.Utilities;
 using LowPressureZone.Identity;
-using LowPressureZone.Identity.Domain;
 using LowPressureZone.Infrastructure.Emails;
 using LowPressureZone.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;

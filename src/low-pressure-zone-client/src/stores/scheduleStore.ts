@@ -142,8 +142,7 @@ export const useScheduleStore = defineStore('scheduleStore', () => {
 
   const getHourlySlotById = (id: string) => getEntity(hourlySlots.value, id)
 
-  const createHourlySlot = (
-    scheduleId: string) =>
+  const createHourlySlot = (scheduleId: string) =>
     useCreatePersistentItemFn<HourlySlotRequest>(
       hourlySlotsApi.post(scheduleId),
       (id, form) => {

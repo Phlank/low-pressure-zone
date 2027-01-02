@@ -1,4 +1,4 @@
-﻿namespace LowPressureZone.Domain;
+﻿namespace LowPressureZone.Content.Domain;
 
 public class BaseEntity
 {

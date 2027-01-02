@@ -1,7 +1,6 @@
 ﻿using FastEndpoints;
 using LowPressureZone.Api.Constants;
 using LowPressureZone.Api.Extensions;
-using LowPressureZone.Identity.Domain;
 using Microsoft.AspNetCore.Identity;
 using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 

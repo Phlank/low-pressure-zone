@@ -18,6 +18,20 @@ public class S3Adapter(IAmazonS3 s3, IOptions<AwsConfiguration> awsConfig) : IS3
                           },
                           ct);
 
+    public Task<PutObjectResponse> PutObjectAsync(
+        string localPath,
+        string s3Path,
+        string contentType,
+        CancellationToken ct) =>
+        s3.PutObjectAsync(new PutObjectRequest
+                          {
+                              FilePath = localPath,
+                              BucketName = awsConfig.Value.S3Bucket,
+                              Key = s3Path,
+                              ContentType = contentType,
+                          },
+                          ct);
+
     public Task<DeleteObjectResponse> DeleteObjectAsync(string path, CancellationToken ct) =>
         s3.DeleteObjectAsync(new DeleteObjectRequest
                              {
@@ -25,4 +39,12 @@ public class S3Adapter(IAmazonS3 s3, IOptions<AwsConfiguration> awsConfig) : IS3
                                  Key = path,
                              },
                              ct);
+
+    public Task<GetObjectResponse> GetObjectAsync(string path, CancellationToken ct) =>
+        s3.GetObjectAsync(new GetObjectRequest
+                          {
+                              BucketName = awsConfig.Value.S3Bucket,
+                              Key = path,
+                          },
+                          ct);
 }

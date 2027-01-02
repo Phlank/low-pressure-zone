@@ -1,5 +1,4 @@
 ﻿using FastEndpoints;
-using LowPressureZone.Identity.Domain;
 using LowPressureZone.Identity.Domain.InvitationAggregate;
 using Shouldly;
 using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;

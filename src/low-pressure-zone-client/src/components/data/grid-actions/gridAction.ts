@@ -10,6 +10,9 @@ export interface GridActionEmits {
   disconnect: []
   disable: []
   enable: []
+  preview: [event: MouseEvent]
+  approve: []
+  deny: []
 }
 
 export interface GridAction {
@@ -85,5 +88,23 @@ export const gridActions = {
     icon: 'pi pi-lock-open',
     severity: 'success',
     emit: 'enable'
+  } as GridAction,
+  preview: {
+    name: 'Preview',
+    icon: 'pi pi-eye',
+    severity: 'secondary',
+    emit: 'preview'
+  } as GridAction,
+  approve: {
+    name: 'Approve',
+    icon: 'pi pi-check',
+    severity: 'success',
+    emit: 'approve'
+  } as GridAction,
+  deny: {
+    name: 'Deny',
+    icon: 'pi pi-times',
+    severity: 'danger',
+    emit: 'deny'
   } as GridAction
 }

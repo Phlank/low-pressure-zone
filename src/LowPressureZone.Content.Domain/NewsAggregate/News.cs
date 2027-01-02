@@ -1,9 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using LowPressureZone.Core;
 using LowPressureZone.Core.Domain;
-using LowPressureZone.Domain.NewsAggregate.Rules;
+using LowPressureZone.Content.Domain.NewsAggregate.Rules;
 
-namespace LowPressureZone.Domain.NewsAggregate;
+namespace LowPressureZone.Content.Domain.NewsAggregate;
 
 public sealed class News : Entity
 {

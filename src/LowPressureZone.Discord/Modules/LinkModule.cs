@@ -1,7 +1,6 @@
 using Discord;
 using Discord.WebSocket;
 using FastEndpoints;
-using LowPressureZone.Core;
 using LowPressureZone.TrackLookup.Lookup;
 using LowPressureZone.TrackLookup.Matching;
 

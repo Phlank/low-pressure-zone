@@ -17,6 +17,8 @@
     
     <ItemGroup>
       <ProjectReference Include="..\LowPressureZone.Adapter.AzuraCast\LowPressureZone.Adapter.AzuraCast.csproj" />
+      <ProjectReference Include="..\LowPressureZone.Data\LowPressureZone.Data.csproj" />
+      <ProjectReference Include="..\LowPressureZone.Infrastructure\LowPressureZone.Infrastructure.csproj" />
     </ItemGroup>
 
 </Project>

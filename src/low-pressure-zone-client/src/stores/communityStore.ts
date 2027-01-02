@@ -177,9 +177,7 @@ export const useCommunityStore = defineStore('communityStore', () => {
   }
 
   const getCommunityRoles = (communityId: string, userId: string): Role[] => {
-    const userRelationship = getRelationships(communityId).find(
-      (rel) => rel.userId === userId
-    )
+    const userRelationship = getRelationships(communityId).find((rel) => rel.userId === userId)
     if (userRelationship === undefined) return []
     const userRoles: Role[] = []
     if (userRelationship.isOrganizer) userRoles.push(roles.organizer)

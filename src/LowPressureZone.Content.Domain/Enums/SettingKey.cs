@@ -1,4 +1,4 @@
-namespace LowPressureZone.Domain.Enums;
+namespace LowPressureZone.Content.Domain.Enums;
 
 public enum SettingKey
 {

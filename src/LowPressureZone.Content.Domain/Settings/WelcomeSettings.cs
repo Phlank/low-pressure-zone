@@ -1,4 +1,4 @@
-namespace LowPressureZone.Domain.Settings;
+namespace LowPressureZone.Content.Domain.Settings;
 
 public class WelcomeSettings
 {

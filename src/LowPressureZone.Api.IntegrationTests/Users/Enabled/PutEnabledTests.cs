@@ -1,6 +1,5 @@
 using System.Net;
 using LowPressureZone.Api.IntegrationTests.Infrastructure;
-using LowPressureZone.Identity.Domain;
 using Microsoft.AspNetCore.Identity;
 using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 
