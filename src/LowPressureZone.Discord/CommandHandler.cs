@@ -2,6 +2,7 @@ using Discord;
 using Discord.WebSocket;
 using LowPressureZone.Discord.Modules;
 using LowPressureZone.Discord.RuneScape;
+using LowPressureZone.Runescape;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 

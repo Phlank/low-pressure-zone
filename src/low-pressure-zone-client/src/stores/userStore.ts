@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import usersApi, { type UserResponse } from '@/api/resources/usersApi.ts'
 import { computed, ref, type Ref } from 'vue'
-import { getEntity, getEntityMap} from '@/utils/arrayUtils.ts'
+import { getEntity, getEntityMap } from '@/utils/arrayUtils.ts'
 import { useToast } from 'openvue'
 import tryHandleUnsuccessfulResponse from '@/api/tryHandleUnsuccessfulResponse.ts'
 import { err, ok, type Result } from '@/types/result.ts'

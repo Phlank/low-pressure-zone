@@ -1,6 +1,9 @@
 ﻿<template>
   <div class="dashboard-broadcasts-view">
-    <p>Broadcasts are automatically deleted after two weeks to prevent running out of storage on the radio server.</p>
+    <p>
+      Broadcasts are automatically deleted after two weeks to prevent running out of storage on the
+      radio server.
+    </p>
     <BroadcastsGrid :show-streamer-name="authStore.isInAnyRoles(roles.admin, roles.organizer)" />
   </div>
 </template>

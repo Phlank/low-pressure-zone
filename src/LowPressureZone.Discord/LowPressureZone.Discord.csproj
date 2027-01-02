@@ -16,8 +16,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <EmbeddedResource Include="Assets/DejaVuSans-Bold.ttf" />
-      <Content Include="Assets/DejaVu-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
       <Content Include="$(PkgMagick_NET-Q8-AnyCPU)/Notice.txt" Link="ThirdPartyNotices/Magick.NET-Notice.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
       <Content Include="$(PkgSkiaSharp)/LICENSE.txt" Link="ThirdPartyNotices/SkiaSharp-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
       <Content Include="$(PkgSkiaSharp_NativeAssets_Linux_NoDependencies)/THIRD-PARTY-NOTICES.txt" Link="ThirdPartyNotices/SkiaSharp-ThirdPartyNotices.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
@@ -25,6 +23,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\LowPressureZone.Core\LowPressureZone.Core.csproj" />
+      <ProjectReference Include="..\LowPressureZone.Runescape\LowPressureZone.Runescape.csproj" />
       <ProjectReference Include="..\LowPressureZone.SongId\LowPressureZone.SongId.csproj" />
       <ProjectReference Include="..\LowPressureZone.TrackLookup\LowPressureZone.TrackLookup.csproj" />
     </ItemGroup>

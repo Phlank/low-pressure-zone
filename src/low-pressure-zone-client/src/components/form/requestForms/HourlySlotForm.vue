@@ -93,7 +93,10 @@
           @update:model-value="updateDefaultReminderTime">
           <template #value>
             <span v-if="timeslotForm.state.value.reminderTime === null">No Reminder</span>
-            <span v-else>{{ reminderOptions.find(opt => opt.value === timeslotForm.state.value.reminderTime)?.label }}</span>
+            <span v-else>{{
+              reminderOptions.find((opt) => opt.value === timeslotForm.state.value.reminderTime)
+                ?.label
+            }}</span>
           </template>
         </Select>
       </IftaFormField>

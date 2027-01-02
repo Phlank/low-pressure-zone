@@ -1,6 +1,6 @@
-namespace LowPressureZone.Discord.RuneScape;
+namespace LowPressureZone.Runescape;
 
-internal sealed record RuneScapeMessage(string Text, string Color, string Motion)
+public record RuneScapeMessage(string Text, RunescapeMessageColor Color, RunescapeMessageMotion Motion)
 {
     public const int MaxLength = 160;
 
@@ -44,7 +44,9 @@ internal sealed record RuneScapeMessage(string Text, string Color, string Motion
         if (string.IsNullOrWhiteSpace(text))
             return false;
 
-        message = new RuneScapeMessage(text, color, motion);
+        message = new RuneScapeMessage(text,
+                                       Enum.Parse<RunescapeMessageColor>(color, true),
+                                       Enum.Parse<RunescapeMessageMotion>(motion, true));
         return true;
     }
 }

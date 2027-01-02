@@ -21,12 +21,9 @@ export const usePerformerStore = defineStore('performerStore', () => {
   const performersMap = computed(() => getEntityMap(performers.value))
   const toast = useToast()
 
-  const { isLoading, refresh } = useRefresh(
-    performersApi.get,
-    (data) => {
-      performers.value = data
-    },
-  )
+  const { isLoading, refresh } = useRefresh(performersApi.get, (data) => {
+    performers.value = data
+  })
 
   const getById = (id: string) => performersMap.value[id]
 

@@ -68,7 +68,7 @@ export const useUpdatePersistentItemFn =
 export const useRemovePersistentItemFn =
   <TEntity extends Entity>(
     entities: Ref<TEntity[]> | ComputedRef<TEntity[]>,
-    apiFunction: ((id: string) => Promise<ApiResponse>),
+    apiFunction: (id: string) => Promise<ApiResponse>,
     onSuccess: (entity: TEntity) => void,
     toast?: ToastServiceMethods
   ) =>

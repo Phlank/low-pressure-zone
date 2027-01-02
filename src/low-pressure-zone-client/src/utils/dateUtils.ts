@@ -1,11 +1,9 @@
-import {addMinutes} from "date-fns";
-import clamp from "@/utils/clamp.ts";
+import { addMinutes } from 'date-fns'
+import clamp from '@/utils/clamp.ts'
 
 export const parseDate = (date: string | number | Date): Date => {
-  if (date instanceof Date)
-    return date
-  if (typeof date === 'number')
-    return new Date(date)
+  if (date instanceof Date) return date
+  if (typeof date === 'number') return new Date(date)
   return new Date(Date.parse(date))
 }
 
@@ -32,7 +30,8 @@ export const isHour = (date: Date) =>
   date.getMinutes() === 0 && date.getSeconds() === 0 && date.getMilliseconds() === 0
 
 export const timesBetween = (start: Date, end: Date, minutesSeparation: number = 60) => {
-  if (parseTime(end) < parseTime(start)) throw new Error(`End date must be after start date: ${end} <= ${start}`)
+  if (parseTime(end) < parseTime(start))
+    throw new Error(`End date must be after start date: ${end} <= ${start}`)
 
   const out: Date[] = []
   if (start.getTime() === end.getTime()) {
@@ -66,13 +65,12 @@ export const formatReadableTime = (date: Date | string) => {
   if (typeof date === 'string') {
     date = parseDate(date)
   }
-  return date.toLocaleTimeString([], { hour: "numeric", minute: '2-digit' })
+  return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
 }
 
 export const formatReadableDateTime = (date: Date | string) => {
-  if (typeof date === 'string')
-    date = parseDate(date)
-  return date.toLocaleString([], { hour: "numeric", minute: '2-digit' })
+  if (typeof date === 'string') date = parseDate(date)
+  return date.toLocaleString([], { hour: 'numeric', minute: '2-digit' })
 }
 
 export const getDuration = (start: Date | string, end: Date | string) => {

@@ -15,7 +15,10 @@
           :value="password"
           readonly
           style="width: 100%; margin-bottom: 1rem" />
-        <p v-if="useType === 'live'">Your old streaming password has been replaced. This does not replace your password for logging into the Low Pressure Zone website.</p>
+        <p v-if="useType === 'live'">
+          Your old streaming password has been replaced. This does not replace your password for
+          logging into the Low Pressure Zone website.
+        </p>
       </template>
       <template #footer>
         <div class="stream-information__modal-footer">

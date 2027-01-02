@@ -67,7 +67,7 @@ const router = createRouter({
         {
           path: 'approvals',
           name: 'Approvals',
-          component: () => import('@/components/views/dashboard/ApprovalsView.vue'),
+          component: () => import('@/components/views/dashboard/approvals/ApprovalsView.vue'),
           meta: { auth: true, roles: [roles.admin, roles.organizer] }
         },
         {

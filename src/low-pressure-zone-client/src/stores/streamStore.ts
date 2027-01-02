@@ -19,7 +19,9 @@ export const useStreamStore = defineStore('streamStore', () => {
     status.value ? status.value.mounts.sort((a, b) => a.name.localeCompare(b.name)) : []
   )
   const selectedMountName = useLocalStorage<string | undefined>('selectedMount', undefined)
-  const selectedMountUrl = computed(() => mounts.value.find(mount => selectedMountName.value === mount.name)?.url)
+  const selectedMountUrl = computed(
+    () => mounts.value.find((mount) => selectedMountName.value === mount.name)?.url
+  )
 
   const { isAutoRefreshing } = useRefresh(streamApi.getStatus, (data) => updateStatus(data), {
     autoRefreshInterval: 5000
@@ -40,13 +42,15 @@ export const useStreamStore = defineStore('streamStore', () => {
       lastBackgroundName === newStatus.name &&
       lastBackgroundVersion === newStatus.backgroundVersion &&
       customBackgroundImage.value
-    ) return
+    )
+      return
     lastBackgroundName = newStatus.name
     lastBackgroundVersion = newStatus.backgroundVersion
     const requestId = ++backgroundRequestId
     try {
       const response = await fetch(`${API_URL}/stream/background`, { credentials: 'include' })
-      if (!response.ok) throw new Error(`Background image request failed with status ${response.status}`)
+      if (!response.ok)
+        throw new Error(`Background image request failed with status ${response.status}`)
       const image = await response.blob()
       if (requestId !== backgroundRequestId) return
       customBackgroundImage.value = image

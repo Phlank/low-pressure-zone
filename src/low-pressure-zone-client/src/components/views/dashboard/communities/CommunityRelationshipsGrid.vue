@@ -99,9 +99,9 @@ const props = defineProps<{
 }>()
 
 const availableUsers: ComputedRef<UserResponse[]> = computed(() => {
-  const userIdsInUse = new Set(communities
-    .getRelationships(props.community.id)
-    .map((relationship) => relationship.userId))
+  const userIdsInUse = new Set(
+    communities.getRelationships(props.community.id).map((relationship) => relationship.userId)
+  )
   return users.users.filter((user) => userIdsInUse.has(user.id) && !user.isAdmin)
 })
 

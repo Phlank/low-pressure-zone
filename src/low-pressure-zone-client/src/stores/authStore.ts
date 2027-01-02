@@ -41,7 +41,9 @@ export const useAuthStore = defineStore('authStore', () => {
     isInitialized = true
   }
   if (!isInitialized) {
-    initializeAsync().then(() => {}).catch(() => {})
+    initializeAsync()
+      .then(() => {})
+      .catch(() => {})
   }
 
   const loginAsync = async (

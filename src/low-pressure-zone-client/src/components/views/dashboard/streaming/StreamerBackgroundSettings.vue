@@ -1,7 +1,10 @@
 <template>
   <section class="streamer-background-settings">
     <h2>Custom stream background</h2>
-    <p>Upload a JPEG, PNG, or WebP image no larger than 10 MB, with each side between 1K and 4K pixels.</p>
+    <p>
+      Upload a JPEG, PNG, or WebP image no larger than 10 MB, with each side between 1K and 4K
+      pixels.
+    </p>
     <input
       type="file"
       accept="image/jpeg,image/png,image/webp"
@@ -13,7 +16,8 @@
       @click="upload" />
     <p v-if="status.hasApprovedBackground">An approved image is active for your stream.</p>
     <p v-if="status.hasPendingBackground">
-      An image is awaiting approval. Your current approved image remains active until the replacement is approved.
+      An image is awaiting approval. Your current approved image remains active until the
+      replacement is approved.
     </p>
     <Button
       v-if="status.hasPendingBackground"
@@ -56,7 +60,10 @@ const selectFile = async (event: Event) => {
   selectedFile.value = input.files?.[0] ?? null
   if (!selectedFile.value) return
   const file = selectedFile.value
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
+  if (
+    !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
+    file.size > 10 * 1024 * 1024
+  ) {
     selectedFile.value = null
     showErrorToast(toast, 'Choose a JPEG, PNG, or WebP image no larger than 10 MB.')
     return
@@ -64,10 +71,7 @@ const selectFile = async (event: Event) => {
   try {
     const image = await createImageBitmap(file)
     const hasValidDimensions =
-      image.width >= 1024 &&
-      image.height >= 1024 &&
-      image.width <= 4096 &&
-      image.height <= 4096
+      image.width >= 1024 && image.height >= 1024 && image.width <= 4096 && image.height <= 4096
     image.close()
     if (!hasValidDimensions) {
       selectedFile.value = null

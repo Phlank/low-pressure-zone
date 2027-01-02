@@ -38,7 +38,7 @@ export const defaultStreamStatus: StreamStatusResponse = {
   listenerCount: 0,
   startedAt: null,
   durationSeconds: null,
-  mounts: [],
+  mounts: []
 }
 
 export interface ConnectionInformationResponse {

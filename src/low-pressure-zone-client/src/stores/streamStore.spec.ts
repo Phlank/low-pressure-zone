@@ -50,7 +50,9 @@ describe('useStreamStore', () => {
     await vi.waitFor(() => {
       expect(store.customBackgroundImage).toBeInstanceOf(Blob)
     })
-    expect(fetchMock).toHaveBeenCalledWith('http://localhost/stream/background', { credentials: 'include' })
+    expect(fetchMock).toHaveBeenCalledWith('http://localhost/stream/background', {
+      credentials: 'include'
+    })
   })
 
   it('deduplicates identical status updates after loading successfully', async () => {
@@ -72,12 +74,10 @@ describe('useStreamStore', () => {
 
   it('retries an identical status update after a failed background fetch', async () => {
     const fetchMock = vi.mocked(fetch)
-    fetchMock
-      .mockRejectedValueOnce(new Error('network failure'))
-      .mockResolvedValueOnce({
-        ok: true,
-        blob: vi.fn().mockResolvedValue(new Blob(['image']))
-      } as unknown as Response)
+    fetchMock.mockRejectedValueOnce(new Error('network failure')).mockResolvedValueOnce({
+      ok: true,
+      blob: vi.fn().mockResolvedValue(new Blob(['image']))
+    } as unknown as Response)
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
     const store = useStreamStore()
     const status = liveStatus()

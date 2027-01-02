@@ -21,9 +21,10 @@
       <Button
         v-else
         :disabled="props.disabled"
-        aria-label="Actions"
+        :aria-label="mobileButtonAriaLabel"
         class="grid-actions__buttons__item"
         icon="pi pi-ellipsis-h"
+        :label="mobileButtonText"
         outlined
         rounded
         severity="secondary"
@@ -46,6 +47,8 @@ const isMobile: Ref<boolean> | undefined = inject('isMobile')
 
 const props = withDefaults(
   defineProps<{
+    mobileButtonText?: string
+    mobileButtonAriaLabel?: string
     showCreate?: boolean
     showDownload?: boolean
     showArchive?: boolean
@@ -64,6 +67,7 @@ const props = withDefaults(
   }>(),
   {
     showCreate: false,
+    mobileButtonAriaLabel: 'Actions',
     showDownload: false,
     showArchive: false,
     showEdit: false,
