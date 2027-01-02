@@ -70,7 +70,7 @@ public sealed class StreamerBackgroundTests(ApiFixture app) : ApiTestBase(app)
         var user = await App.CreateUserAsync("streamer", streamerId);
         var admin = await App.CreateUserAsync("admin", isAdmin: true);
         var imageBytes = await File.ReadAllBytesAsync(
-            Path.GetFullPath("../../../../LowPressureZone.Api/wwwroot/bg-invert.jpg", AppContext.BaseDirectory),
+            Path.GetFullPath("../../../../low-pressure-zone-client/public/bg-invert.jpg", AppContext.BaseDirectory),
             TestContext.Current.CancellationToken);
         using var content = CreateMultipartImage(imageBytes);
 
