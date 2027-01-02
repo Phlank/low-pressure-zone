@@ -1,5 +1,5 @@
 using ImageMagick;
-using LowPressureZone.Discord.RuneScape;
+using LowPressureZone.Runescape;
 
 namespace LowPressureZone.Discord.Tests;
 
@@ -74,7 +74,8 @@ public class RuneScapeGifRendererTests
     [Fact]
     public void RejectsUnsupportedCharacters()
     {
-        var error = Should.Throw<RuneScapeRenderException>(() => _renderer.Render(new RuneScapeMessage("🦄", "yellow", "none")));
+        var error = Should.Throw<RuneScapeRenderException>(() => _renderer.Render(
+            new RuneScapeMessage("🦄", RunescapeMessageColor.Yellow, RunescapeMessageMotion.None)));
         error.Message.ShouldContain("cannot display");
     }
 

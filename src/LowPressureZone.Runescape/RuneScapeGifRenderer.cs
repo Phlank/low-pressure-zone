@@ -21,7 +21,7 @@ public sealed class RuneScapeGifRenderer : IRuneScapeGifRenderer
     public byte[] Render(RuneScapeMessage message)
     {
         using var fontStream = typeof(RuneScapeGifRenderer).Assembly
-                                                           .GetManifestResourceStream("LowPressureZone.Discord.Assets.DejaVuSans-Bold.ttf")
+                                                           .GetManifestResourceStream("LowPressureZone.Runescape.Assets.DejaVuSans-Bold.ttf")
                                ?? throw new InvalidOperationException("The RuneScape font is missing.");
         using var typeface = SKTypeface.FromStream(fontStream)
                              ?? throw new InvalidOperationException("The RuneScape font could not be loaded.");
@@ -50,8 +50,8 @@ public sealed class RuneScapeGifRenderer : IRuneScapeGifRenderer
             throw new RuneScapeRenderException("The message is too wide to render.");
 
         var frames = message.Motion == RunescapeMessageMotion.None
-                     && !message.Color.ToString().StartsWith("flash", StringComparison.Ordinal)
-                     && !message.Color.ToString().StartsWith("glow", StringComparison.Ordinal)
+                     && !message.Color.IsFlash()
+                     && !message.Color.IsGlow()
                          ? 1
                          : FrameCount;
         using var images = new MagickImageCollection();

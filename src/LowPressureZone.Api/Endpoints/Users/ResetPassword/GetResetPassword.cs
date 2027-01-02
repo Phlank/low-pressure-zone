@@ -1,6 +1,5 @@
 ﻿using FastEndpoints;
 using LowPressureZone.Api.Extensions;
-using LowPressureZone.Identity.Domain;
 using LowPressureZone.Infrastructure.Emails;
 using LowPressureZone.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;

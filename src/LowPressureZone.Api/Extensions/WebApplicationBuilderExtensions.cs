@@ -20,7 +20,6 @@ using LowPressureZone.Discord.Extensions;
 using LowPressureZone.Identity;
 using LowPressureZone.TrackLookup;
 using LowPressureZone.Identity.Application;
-using LowPressureZone.Identity.Domain;
 using LowPressureZone.Identity.Domain.AppRoleAggregate;
 using LowPressureZone.Infrastructure;
 using LowPressureZone.Infrastructure.Configuration;

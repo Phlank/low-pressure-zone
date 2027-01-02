@@ -2,7 +2,6 @@ global using Microsoft.Extensions.DependencyInjection;
 
 using LowPressureZone.Api.IntegrationTests.Infrastructure;
 using LowPressureZone.Identity;
-using LowPressureZone.Identity.Domain;
 using LowPressureZone.Identity.Domain.InvitationAggregate;
 using LowPressureZone.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;

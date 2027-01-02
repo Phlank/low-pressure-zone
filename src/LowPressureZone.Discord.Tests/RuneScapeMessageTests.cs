@@ -1,8 +1,7 @@
 using Discord;
-using LowPressureZone.Discord;
 using LowPressureZone.Discord.Extensions;
 using LowPressureZone.Discord.Modules;
-using LowPressureZone.Discord.RuneScape;
+using LowPressureZone.Runescape;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -21,7 +20,10 @@ public class RuneScapeMessageTests
     public void ParsesPrefixesWithoutChangingText(string input, string text, string color, string motion)
     {
         RuneScapeMessage.TryParse(input, out var message).ShouldBeTrue();
-        message.ShouldBe(new RuneScapeMessage(text, color, motion));
+        message.ShouldBe(new RuneScapeMessage(
+            text,
+            Enum.Parse<RunescapeMessageColor>(color, true),
+            Enum.Parse<RunescapeMessageMotion>(motion, true)));
     }
 
     [Theory]
@@ -40,7 +42,7 @@ public class RuneScapeMessageTests
     public void RecognizesColors(string color)
     {
         RuneScapeMessage.TryParse($"{color}:x", out var message).ShouldBeTrue();
-        message!.Color.ShouldBe(color);
+        message!.Color.ShouldBe(Enum.Parse<RunescapeMessageColor>(color, true));
     }
 
     [Theory]
@@ -52,7 +54,7 @@ public class RuneScapeMessageTests
     public void RecognizesMotions(string motion)
     {
         RuneScapeMessage.TryParse($"{motion}:x", out var message).ShouldBeTrue();
-        message!.Motion.ShouldBe(motion);
+        message!.Motion.ShouldBe(Enum.Parse<RunescapeMessageMotion>(motion, true));
     }
 
     [Theory]

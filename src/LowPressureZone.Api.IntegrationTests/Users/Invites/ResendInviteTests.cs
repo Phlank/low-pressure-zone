@@ -2,7 +2,6 @@ using System.Net;
 using FluentEmail.Core;
 using LowPressureZone.Api.IntegrationTests.Infrastructure;
 using LowPressureZone.Identity;
-using LowPressureZone.Identity.Domain;
 using LowPressureZone.Identity.Domain.InvitationAggregate;
 using Microsoft.EntityFrameworkCore;
 using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;

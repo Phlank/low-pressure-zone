@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using LowPressureZone.Core;
 using LowPressureZone.Core.Domain;
 using LowPressureZone.Content.Domain.StreamerBackgroundAggregate.Rules;
 

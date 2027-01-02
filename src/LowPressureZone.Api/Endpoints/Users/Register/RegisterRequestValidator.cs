@@ -2,7 +2,6 @@
 using FluentValidation;
 using LowPressureZone.Api.Constants.Errors;
 using LowPressureZone.Api.Extensions;
-using LowPressureZone.Identity.Domain;
 using AppUser = LowPressureZone.Identity.Domain.AppUserAggregate.AppUser;
 
 namespace LowPressureZone.Api.Endpoints.Users.Register;

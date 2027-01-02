@@ -1,7 +1,6 @@
 using System.Net;
 using LowPressureZone.Api.IntegrationTests.Infrastructure;
 using LowPressureZone.Identity;
-using LowPressureZone.Identity.Domain;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using static LowPressureZone.Api.IntegrationTests.Infrastructure.TestData;
